@@ -108,6 +108,7 @@ const JournalList = ({
                 >
                   <Link
                     href={prevHref}
+                    aria-label={isId ? "Halaman sebelumnya" : "Previous page"}
                     aria-disabled={page <= 1 || undefined}
                     className={cn(
                       NAV_ARROW,
@@ -119,6 +120,7 @@ const JournalList = ({
                   </Link>
                   <Link
                     href={nextHref}
+                    aria-label={isId ? "Halaman berikutnya" : "Next page"}
                     aria-disabled={page >= totalPages || undefined}
                     className={cn(
                       NAV_ARROW,
