@@ -1,57 +1,95 @@
+import { defineQuery } from "next-sanity"
+
 import type { Locale } from "@/types"
 
-/**
+/*
  * One journal document holds both languages (title.en, title.id, …). Its
  * showOn switches decide which sites it is on, so these pick that language's
  * half and flatten it back into the single-language shape the pages read.
+ *
+ * Sanity TypeGen only reads queries it can resolve statically, so every query
+ * is written out once per language (built from the constants below) and
+ * picked by locale through the `*_QUERIES` maps.
  */
-const SHOWN_ON = (language: Locale) =>
-  `_type == "post" && showOn.${language} == true && defined(slug.${language}.current)`
+
+/** Journals that may be opened on a language's site. */
+const SHOWN_ON_EN = `_type == "post" && showOn.en == true && defined(slug.en.current)`
+const SHOWN_ON_ID = `_type == "post" && showOn.id == true && defined(slug.id.current)`
 
 /** Journals listed on a language's site: shown there, and active. */
-export const IN_LANGUAGE = (language: Locale) =>
-  `${SHOWN_ON(language)} && active == true`
+export const IN_LANGUAGE_EN = `${SHOWN_ON_EN} && active == true`
+export const IN_LANGUAGE_ID = `${SHOWN_ON_ID} && active == true`
 
-export const JOURNAL_CARD_PROJECTION = (language: Locale) => `
+export const JOURNAL_CARD_PROJECTION_EN = `
   _id, thumbImage,
-  "date": date.${language},
-  "title": title.${language},
-  "slug": slug.${language},
-  "listColorBlack": coalesce(listColorBlack.${language}, false)`
+  "date": date.en,
+  "title": title.en,
+  "slug": slug.en,
+  "listColorBlack": coalesce(listColorBlack.en, false)`
 
-export const JOURNAL_LIST_QUERY = (
-  language: Locale,
-  skip: number,
-  limit: number,
-) => `
+export const JOURNAL_CARD_PROJECTION_ID = `
+  _id, thumbImage,
+  "date": date.id,
+  "title": title.id,
+  "slug": slug.id,
+  "listColorBlack": coalesce(listColorBlack.id, false)`
+
+/** One page of the list; `$start` and `$end` slice it (end exclusive). */
+export const JOURNAL_LIST_QUERY_EN = defineQuery(`
 {
-  "items": *[${IN_LANGUAGE(language)}] | order(date.${language} desc, listOrder.${language} asc) [${skip}...${skip + limit}]{
-    ${JOURNAL_CARD_PROJECTION(language)}
+  "items": *[${IN_LANGUAGE_EN}] | order(date.en desc, listOrder.en asc) [$start...$end]{
+    ${JOURNAL_CARD_PROJECTION_EN}
   },
-  "total": count(*[${IN_LANGUAGE(language)}])
-}`
+  "total": count(*[${IN_LANGUAGE_EN}])
+}`)
 
-const OTHER_LANGUAGE = { en: "id", id: "en" } as const
+export const JOURNAL_LIST_QUERY_ID = defineQuery(`
+{
+  "items": *[${IN_LANGUAGE_ID}] | order(date.id desc, listOrder.id asc) [$start...$end]{
+    ${JOURNAL_CARD_PROJECTION_ID}
+  },
+  "total": count(*[${IN_LANGUAGE_ID}])
+}`)
+
+export const JOURNAL_LIST_QUERIES: Record<Locale, string> = {
+  en: JOURNAL_LIST_QUERY_EN,
+  id: JOURNAL_LIST_QUERY_ID,
+}
 
 /**
  * `altSlug` is the same journal's slug in the other language, for the EN/ID
  * toggle — null when it is not shown there, so the toggle goes to that list.
  */
-export const JOURNAL_DETAIL_QUERY = (language: Locale, slug: string) => ({
-  query: `
-*[${SHOWN_ON(language)} && slug.${language}.current == $slug][0]{
+export const JOURNAL_DETAIL_QUERY_EN = defineQuery(`
+*[${SHOWN_ON_EN} && slug.en.current == $slug][0]{
   _id, coverImage,
-  "date": date.${language},
-  "title": title.${language},
-  "slug": slug.${language},
-  "headerColorBlack": coalesce(headerColorBlack.${language}, false),
-  "body": body.${language},
-  "excerpt": excerpt.${language},
-  "altSlug": select(showOn.${OTHER_LANGUAGE[language]} == true => slug.${OTHER_LANGUAGE[language]}.current),
-  "related": coalesce(related[@->showOn.${language} == true && defined(@->slug.${language}.current)]->{ ${JOURNAL_CARD_PROJECTION(language)} }, [])
-}`,
-  params: { slug },
-})
+  "date": date.en,
+  "title": title.en,
+  "slug": slug.en,
+  "headerColorBlack": coalesce(headerColorBlack.en, false),
+  "body": body.en,
+  "excerpt": excerpt.en,
+  "altSlug": select(showOn.id == true => slug.id.current),
+  "related": coalesce(related[@->showOn.en == true && defined(@->slug.en.current)]->{ ${JOURNAL_CARD_PROJECTION_EN} }, [])
+}`)
+
+export const JOURNAL_DETAIL_QUERY_ID = defineQuery(`
+*[${SHOWN_ON_ID} && slug.id.current == $slug][0]{
+  _id, coverImage,
+  "date": date.id,
+  "title": title.id,
+  "slug": slug.id,
+  "headerColorBlack": coalesce(headerColorBlack.id, false),
+  "body": body.id,
+  "excerpt": excerpt.id,
+  "altSlug": select(showOn.en == true => slug.en.current),
+  "related": coalesce(related[@->showOn.id == true && defined(@->slug.id.current)]->{ ${JOURNAL_CARD_PROJECTION_ID} }, [])
+}`)
+
+export const JOURNAL_DETAIL_QUERIES: Record<Locale, string> = {
+  en: JOURNAL_DETAIL_QUERY_EN,
+  id: JOURNAL_DETAIL_QUERY_ID,
+}
 
 /**
  * A post's SEO in the shape fetchMetadata reads. Its title becomes the page
@@ -59,14 +97,25 @@ export const JOURNAL_DETAIL_QUERY = (language: Locale, slug: string) => ({
  * SEO group wins, then the excerpt. It is filed under "en" because the
  * original falls back to the English site description on both languages.
  */
-export const JOURNAL_SEO_QUERY = (language: Locale, slug: string) => ({
-  query: `
-*[${SHOWN_ON(language)} && slug.${language}.current == $slug][0]{
-  "title": title.${language},
-  "seo_description": { "en": coalesce(seo.seo_description.${language}, excerpt.${language}) },
-  "seo_keywords": seo.seo_keywords.${language},
+export const JOURNAL_SEO_QUERY_EN = defineQuery(`
+*[${SHOWN_ON_EN} && slug.en.current == $slug][0]{
+  "title": title.en,
+  "seo_description": { "en": coalesce(seo.seo_description.en, excerpt.en) },
+  "seo_keywords": seo.seo_keywords.en,
   "seo_image": seo.seo_image
-}`,
+}`)
+
+export const JOURNAL_SEO_QUERY_ID = defineQuery(`
+*[${SHOWN_ON_ID} && slug.id.current == $slug][0]{
+  "title": title.id,
+  "seo_description": { "en": coalesce(seo.seo_description.id, excerpt.id) },
+  "seo_keywords": seo.seo_keywords.id,
+  "seo_image": seo.seo_image
+}`)
+
+/** fetchMetadata's query entry for a post's SEO. */
+export const JOURNAL_SEO_QUERY = (language: Locale, slug: string) => ({
+  query: language === "id" ? JOURNAL_SEO_QUERY_ID : JOURNAL_SEO_QUERY_EN,
   params: { slug },
 })
 
@@ -78,6 +127,15 @@ export const JOURNAL_SEO_QUERY = (language: Locale, slug: string) => ({
  * ties, since the order two same-day posts appear in does not follow from
  * their content.
  */
-export const JOURNAL_SLUGS_QUERY = (language: Locale) => `
-*[${IN_LANGUAGE(language)}]
-  | order(date.${language} desc, listOrder.${language} asc){ "slug": slug.${language}.current }`
+export const JOURNAL_SLUGS_QUERY_EN = defineQuery(`
+*[${IN_LANGUAGE_EN}]
+  | order(date.en desc, listOrder.en asc){ "slug": slug.en.current }`)
+
+export const JOURNAL_SLUGS_QUERY_ID = defineQuery(`
+*[${IN_LANGUAGE_ID}]
+  | order(date.id desc, listOrder.id asc){ "slug": slug.id.current }`)
+
+export const JOURNAL_SLUGS_QUERIES: Record<Locale, string> = {
+  en: JOURNAL_SLUGS_QUERY_EN,
+  id: JOURNAL_SLUGS_QUERY_ID,
+}

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 import Home from "@/app/(en)"
 import {
-  HOME_JOURNALS_QUERY,
+  HOME_JOURNALS_QUERIES,
   HOME_QUERY,
   HOME_SEO_QUERY,
 } from "@/app/(en)/queries"
@@ -27,7 +27,7 @@ export default async function HomePageId() {
     journals: JournalCard[]
   }>({
     home: HOME_QUERY,
-    journals: HOME_JOURNALS_QUERY("id"),
+    journals: HOME_JOURNALS_QUERIES.id,
   })
 
   return (

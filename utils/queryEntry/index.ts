@@ -6,13 +6,14 @@ export function resolveQueryConfig(
   if (!entry) return null
 
   if (typeof entry === "string") {
-    return { query: entry, params: {}, failSoft: false }
+    return { query: entry, params: {}, failSoft: false, stega: true }
   }
 
   return {
     query: entry.query,
     params: entry.params ?? {},
     failSoft: entry.failSoft ?? false,
+    stega: entry.stega ?? true,
   }
 }
 

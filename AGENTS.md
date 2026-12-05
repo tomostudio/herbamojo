@@ -7,3 +7,16 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Project rules (TOMO stack, from `tomostudio/next-interactive-starter`)
+
+- GROQ queries always use `defineQuery(...)` in the page's `queries.ts`, written so Sanity TypeGen can resolve them statically (no runtime-built strings: one constant per language, values passed as `$params`). After changing a schema or query run `npm run typegen` and commit `sanity.types.ts` + `sanity/schema.json` — CI fails when they are out of date.
+- CMS data only goes through `fetchPageData` / `sanityFetch` (`sanity/lib/fetch.ts`), which adds the `_type` cache tags and handles draft mode. Never call `client.fetch` directly.
+- In draft mode (Studio → Presentation) CMS strings carry invisible edit markers. Strings used for logic (class names, URLs, colours, comparisons) must be excluded in `stegaFilter` (`sanity/lib/fetch.ts`) or go through `stegaClean(...)`; metadata already fetches with `stega: false`.
+- New page or document type → add it to `presentationTool` (`sanity.config.tsx`), the sitemap (`app/sitemap-urls.ts`), `pathsFor` in `app/api/revalidate/route.ts` and `PAGES` in `e2e/smoke.spec.ts`.
+- The React Compiler runs in opt-in mode: only components/hooks with the `"use memo"` directive are compiled. Opt in one component at a time and check its animations in a preview.
+- Never change markup, classes or styles as part of tooling work — the site must look exactly as it does.
+
+## Manual setup that needs access outside the repo
+
+See "Manual setup (secrets and access)" in `README.md`: the Viewer token (`SANITY_API_READ_TOKEN`) in Amplify, Sanity CORS origins with credentials for each domain, the GitHub Actions secrets for the CI build, and committing the first `npm run typegen` output.

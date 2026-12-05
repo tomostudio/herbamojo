@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next"
+import { draftMode } from "next/headers"
 import type { ReactNode } from "react"
 
 import Analytics, { AnalyticsNoScript } from "@/components/atoms/analytics"
 import TOMOStudioHead from "@/components/atoms/tomo-head"
+import VisualEditing from "@/components/atoms/visual-editing"
 import type { FooterSettings, GeneralSettings, Locale } from "@/types"
 import { SITE_URL } from "@/utils/fetchMetadata"
 import { fetchPageData } from "@/utils/fetchPageData"
@@ -80,6 +82,7 @@ export default async function RootDocument({
     settingAPI: GeneralSettings
     footerAPI: FooterSettings
   }>()
+  const { isEnabled: isDraftMode } = await draftMode()
   const analytics = settingAPI?.analytics
   const webTitle = settingAPI?.webTitle ?? "Herbamojo"
 
@@ -137,6 +140,8 @@ export default async function RootDocument({
         <AnalyticsNoScript ids={analytics} />
         <Analytics ids={analytics} />
         <Wrapper>{children}</Wrapper>
+        {/* Only for editors previewing drafts in the Studio's Presentation tab. */}
+        {isDraftMode && <VisualEditing />}
       </body>
     </html>
   )

@@ -26,7 +26,7 @@ Copy `.env.example` to `.env.local` and fill it in:
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | Public. |
 | `NEXT_PUBLIC_SANITY_DATASET` | Public, normally `production`. |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | Public. |
-| `SANITY_API_READ_TOKEN` | **Server only.** Never give it a `NEXT_PUBLIC_` prefix — that inlines it into the client bundle and ships it to every visitor. |
+| `SANITY_API_READ_TOKEN` | **Server only**, Viewer role. Never give it a `NEXT_PUBLIC_` prefix — that inlines it into the client bundle and ships it to every visitor. Required by Visual Editing. |
 | `SANITY_REVALIDATE_SECRET` | Shared with the Sanity webhook below. `openssl rand -hex 32`. |
 
 `.env.local` is git-ignored. Set the same variables in the hosting provider.
@@ -45,10 +45,78 @@ npm run build        # production build (prerenders every page)
 npm run start        # serve the production build
 npm run lint         # biome: format, lint and import sorting
 npm run typecheck    # tsc --noEmit
+npm run typegen      # schema + GROQ queries → sanity/schema.json + sanity.types.ts
+npm run test:e2e     # Playwright + axe smoke tests (E2E_BASE_URL, default localhost:3000)
 ```
 
 Biome is the only tool for formatting and linting — there is no ESLint or
 Prettier. A pre-commit hook runs it on staged files.
+
+The first time Playwright runs on a machine: `npx playwright install chromium`.
+
+## Template features
+
+Brought in line with `tomostudio/next-interactive-starter`:
+
+- **Sanity TypeGen** — every GROQ query is written with `defineQuery` (in the
+  page's `queries.ts`). Sanity TypeGen only reads queries it can resolve
+  statically, so the per-language journal queries are written out once per
+  language (`*_EN` / `*_ID`) and picked through the `*_QUERIES` maps. After
+  changing a schema or a query run `npm run typegen` and commit
+  `sanity.types.ts` and `sanity/schema.json`; CI fails when they are out of
+  date. The `<QUERY_NAME>_RESULT` types can then replace the hand-written
+  shapes in `types.ts` files.
+- **Visual Editing** — the **Presentation** tab in `/admin` shows drafts on the
+  site with click-to-edit (`app/api/draft-mode/*`,
+  `components/atoms/visual-editing.tsx`, `presentationTool` in
+  `sanity.config.tsx`). Visitors only ever see published content. In draft
+  mode CMS strings carry invisible edit markers; the fields that drive logic
+  (links, colours, slider options, analytics IDs) are excluded in
+  `sanity/lib/fetch.ts` — add new ones there, or wrap the value in
+  `stegaClean()` from `next-sanity`.
+- **Tag-based revalidation** — see [Content updates](#content-updates).
+- **React Compiler** — on in opt-in (`annotation`) mode: only components or
+  hooks starting with the `"use memo"` directive are compiled, so the scroll
+  and GSAP interactions behave exactly as before. Opt components in one at a
+  time and check them in a preview.
+- **`/llms.txt`** — a plain summary of the site for AI assistants (title,
+  description, every sitemap page). 404 when `NEXT_PUBLIC_NOINDEX=true`.
+- **Playwright + axe** — `e2e/smoke.spec.ts`: every page loads with no console
+  errors and no serious or critical accessibility issues. Add new routes to
+  `PAGES` there, and to `presentationTool` and the sitemap.
+- **CI** — `.github/workflows/ci.yml`: Biome, the TypeGen check and the
+  typecheck on every push and pull request; then a production build and the
+  e2e tests once the build secrets below are set.
+
+Not taken from the starter, to keep the site exactly as it is: its
+Content-Security-Policy and other extra security headers, `typedRoutes`,
+Lenis smooth scroll, the media library plugin, Google Analytics via
+`@next/third-parties` (this site has its own analytics component) and the
+package manager (this repo stays on npm).
+
+## Manual setup (secrets and access)
+
+These need access outside the repo and are not done by the code:
+
+1. **Visual Editing**
+   - Create a **Viewer** token in sanity.io/manage → API → Tokens and set it
+     as `SANITY_API_READ_TOKEN` in Amplify (every branch that serves the
+     Studio, including `preview`) and in `.env.local`. `amplify.yml` already
+     carries it into the SSR runtime.
+   - In sanity.io/manage → API → CORS origins, add the production domain,
+     the preview domain and `http://localhost:3000`, each **with credentials**.
+   - Open `/admin` → **Presentation** on the deploy to check it.
+2. **Revalidation webhook** — unchanged: the existing webhook (URL
+   `https://<domain>/api/revalidate/`, secret `SANITY_REVALIDATE_SECRET`)
+   keeps working. If one is set up from scratch, add the projection `{_type}`.
+3. **GitHub Actions** — in the repo's Settings → Secrets and variables →
+   Actions, add `NEXT_PUBLIC_SANITY_PROJECT_ID` (and
+   `NEXT_PUBLIC_SANITY_DATASET` if it is not `production`;
+   `SANITY_API_READ_TOKEN` only if the dataset is private). Until then the
+   build-and-test job is skipped with a warning.
+4. **TypeGen output** — run `npm run typegen` once and commit
+   `sanity.types.ts` and `sanity/schema.json` (CI also attaches them to each
+   run as the `sanity-types` artifact).
 
 ## Structure
 
@@ -83,9 +151,16 @@ The trailing slash matters. `trailingSlash` is on, so `/api/revalidate`
 answers with a 308 and many webhook senders do not follow redirects.
 
 Each delivery is signed, and the signature is checked before anything is
-revalidated. Publishing a post refreshes that post, the list it belongs to and
-its pagination, the journal strip on the home page, and the sitemap; the site
-settings and footer refresh every page.
+revalidated. Every query is tagged by the `_type`s it filters on
+(`queryTags` in `sanity/lib/fetch.ts`), and a publish refreshes
+`sanity:type:<_type>` plus `sanity:refs` (queries that follow references), so
+only the pages that read the changed type are rebuilt. The route map in
+`app/api/revalidate/route.ts` is refreshed as well — a build serves the
+queries every page repeats from one shared answer, so pages prerendered at
+build time may not carry those tags until their first regeneration. Publishing
+a post refreshes that post, the list it belongs to and its pagination, the
+journal strip on the home page, the sitemap and `/llms.txt`; the site settings
+and footer refresh every page.
 
 ## Notes for anyone comparing against the old site
 
@@ -105,6 +180,7 @@ A few differences from the Gatsby build are deliberate:
   layout value its own switch has no branch for, so choosing it there renders
   an empty stockist section.
 
-The security headers, the `/journal/1` redirect, the sitemap's original paths
+The security headers (except `X-Frame-Options`, now `SAMEORIGIN` rather than
+`DENY` so the Studio's Presentation tool can frame the site), the `/journal/1` redirect, the sitemap's original paths
 (`/sitemap-index.xml` and `/sitemap-0.xml`) and the year-long caching of
 `/assets/*` all match the old site's Netlify configuration.

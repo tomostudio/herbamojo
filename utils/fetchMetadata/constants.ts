@@ -1,4 +1,8 @@
-export const SETTINGS_QUERY = `*[_type == "generalSettings"][0]{ webTitle, seo }`
+import { defineQuery } from "next-sanity"
+
+export const METADATA_SETTINGS_QUERY = defineQuery(
+  `*[_type == "generalSettings"][0]{ webTitle, seo }`,
+)
 
 /**
  * Drives the sitemap, robots, metadataBase and og:url. It has to follow the

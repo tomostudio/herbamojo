@@ -1,15 +1,20 @@
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import type { NextRequest } from "next/server"
 import { parseBody } from "next-sanity/webhook"
 
 import { revalidateSecret } from "@/sanity/env"
 
 /**
- * Revalidates the pages a published document appears on.
+ * Sanity publish webhook → on-demand revalidation by cache tag.
  *
  * Sanity signs each delivery, and the signature is checked against
  * SANITY_REVALIDATE_SECRET before anything is revalidated — without that the
  * endpoint would let anyone force the whole site to re-render on demand.
+ *
+ * Every query is tagged by the `_type`s it filters on (see `queryTags` in
+ * sanity/lib/fetch), so a publish refreshes `sanity:type:<_type>` plus
+ * `sanity:refs` (queries that follow references). ISR `revalidate` stays as a
+ * safety net.
  */
 
 type WebhookBody = {
@@ -17,7 +22,13 @@ type WebhookBody = {
   _id?: string
 }
 
-/** Which routes a document of each type can appear on. */
+/**
+ * The routes a document of each type can appear on. Refreshed alongside the
+ * tags because a build serves queries every page repeats (settings, footer,
+ * the journal slug list) from one shared answer, so a page prerendered at
+ * build time may not carry the tags of those queries until its first
+ * regeneration.
+ */
 function pathsFor(body: WebhookBody): { path: string; layout?: boolean }[] {
   const { _type } = body
 
@@ -41,6 +52,7 @@ function pathsFor(body: WebhookBody): { path: string; layout?: boolean }[] {
         { path: "/id" },
         { path: "/sitemap.xml" },
         { path: "/sitemap-0.xml" },
+        { path: "/llms.txt" },
       ]
 
     default:
@@ -75,6 +87,10 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  const tags = [`sanity:type:${body._type}`, "sanity:refs"]
+  // `expire: 0`: the next request gets fresh content, not a stale copy.
+  for (const tag of tags) revalidateTag(tag, { expire: 0 })
+
   const targets = pathsFor(body)
   for (const { path, layout } of targets) {
     revalidatePath(path, layout ? "layout" : "page")
@@ -83,6 +99,7 @@ export async function POST(request: NextRequest) {
   return Response.json({
     revalidated: true,
     type: body._type,
+    tags,
     paths: targets.map((t) => t.path),
     now: Date.now(),
   })

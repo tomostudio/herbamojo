@@ -1,7 +1,7 @@
 import type { GeneralSettings, Locale } from "@/types"
 import { fetchPageData } from "@/utils/fetchPageData"
 
-import { JOURNAL_SLUGS_QUERY } from "../queries"
+import { JOURNAL_SLUGS_QUERIES } from "../queries"
 
 /**
  * Every post slug plus every list page number, since the [slug] segment
@@ -11,7 +11,7 @@ export async function getJournalStaticParams(locale: Locale) {
   const { settingAPI, slugs } = await fetchPageData<{
     settingAPI: GeneralSettings
     slugs: { slug: string }[]
-  }>({ slugs: JOURNAL_SLUGS_QUERY(locale) })
+  }>({ slugs: JOURNAL_SLUGS_QUERIES[locale] })
 
   const perPage = settingAPI.journalPerList || 6
   const pageCount = Math.ceil(slugs.length / perPage)

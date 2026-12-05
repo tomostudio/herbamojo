@@ -1,12 +1,15 @@
+import { defineQuery } from "next-sanity"
+
 import { sanityFetch } from "@/sanity/lib/fetch"
 import type { GeneralSettings } from "@/types"
 import { SITE_URL } from "@/utils/fetchMetadata"
 import { fetchPageData } from "@/utils/fetchPageData"
 
-const POST_PATHS_QUERY = `*[_type == "post" && active == true]{
+export const POST_PATHS_QUERY =
+  defineQuery(`*[_type == "post" && active == true]{
   "en": select(showOn.en == true => slug.en.current),
   "id": select(showOn.id == true => slug.id.current)
-}`
+}`)
 
 const STATIC_PATHS = ["/", "/id/", "/authentication/", "/id/autentikasi/"]
 

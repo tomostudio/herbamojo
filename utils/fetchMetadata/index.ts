@@ -2,9 +2,9 @@ import type { Metadata } from "next"
 
 import { sanityFetch } from "@/sanity/lib/fetch"
 import { urlForImage } from "@/sanity/lib/image"
-import type { OptionalQueryEntry } from "@/utils/queryEntry"
+import { type OptionalQueryEntry, resolveQueryConfig } from "@/utils/queryEntry"
 
-import { SETTINGS_QUERY, SITE_URL } from "./constants"
+import { METADATA_SETTINGS_QUERY, SITE_URL } from "./constants"
 import { resolveSeo } from "./helpers"
 import type { FetchMetadataOptions, GeneralSettingsDoc, SeoDoc } from "./types"
 
@@ -18,9 +18,17 @@ export async function fetchMetadata(
   isHome = false,
   { perFieldFallback = false, alternates }: FetchMetadataOptions = {},
 ): Promise<Metadata> {
+  // Metadata never renders as visible text, so it never carries the
+  // draft-mode edit markers.
+  const pageQuery = resolveQueryConfig(query)
   const [settings, pageSeo] = await Promise.all([
-    sanityFetch<GeneralSettingsDoc>(SETTINGS_QUERY),
-    query ? sanityFetch<SeoDoc>(query) : Promise.resolve(null),
+    sanityFetch<GeneralSettingsDoc>({
+      query: METADATA_SETTINGS_QUERY,
+      stega: false,
+    }),
+    pageQuery
+      ? sanityFetch<SeoDoc>({ ...pageQuery, stega: false })
+      : Promise.resolve(null),
   ])
 
   const seo = resolveSeo(

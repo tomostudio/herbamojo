@@ -1,7 +1,7 @@
 import type { FooterSettings, GeneralSettings, Locale } from "@/types"
 import { fetchPageData } from "@/utils/fetchPageData"
 
-import { JOURNAL_DETAIL_QUERY, JOURNAL_SLUGS_QUERY } from "../queries"
+import { JOURNAL_DETAIL_QUERIES, JOURNAL_SLUGS_QUERIES } from "../queries"
 import type { JournalDetail } from "../types"
 
 /**
@@ -16,8 +16,8 @@ export async function getJournalPostData(locale: Locale, slug: string) {
     post: JournalDetail | null
     slugs: { slug: string }[]
   }>({
-    post: JOURNAL_DETAIL_QUERY(locale, slug),
-    slugs: JOURNAL_SLUGS_QUERY(locale),
+    post: { query: JOURNAL_DETAIL_QUERIES[locale], params: { slug } },
+    slugs: JOURNAL_SLUGS_QUERIES[locale],
   })
 
   if (!post) return null

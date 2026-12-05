@@ -5,7 +5,7 @@ import type { FooterSettings, GeneralSettings } from "@/types"
 import { fetchMetadata, languageAlternates } from "@/utils/fetchMetadata"
 import { fetchPageData } from "@/utils/fetchPageData"
 
-import { HOME_JOURNALS_QUERY, HOME_QUERY, HOME_SEO_QUERY } from "./queries"
+import { HOME_JOURNALS_QUERIES, HOME_QUERY, HOME_SEO_QUERY } from "./queries"
 import type { HomeDoc, JournalCard } from "./types"
 
 export const revalidate = 60
@@ -24,7 +24,7 @@ export default async function HomePage() {
     journals: JournalCard[]
   }>({
     home: HOME_QUERY,
-    journals: HOME_JOURNALS_QUERY("en"),
+    journals: HOME_JOURNALS_QUERIES.en,
   })
 
   return (
