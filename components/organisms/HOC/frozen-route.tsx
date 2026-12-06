@@ -1,24 +1,30 @@
 "use client"
-// Kept out of the React Compiler: it reads the frozen router context from a
+// Kept out of the React Compiler: it keeps the last live router context in a
 // ref during render.
 "use no memo"
 
+import { useIsPresent } from "motion/react"
 import { LayoutRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime"
 import { type ReactNode, useContext, useRef } from "react"
 
 /**
- * Temporary workaround while motion and the App Router disagree: it holds on
- * to the router context the page mounted with, so a page that is animating
- * out keeps rendering itself instead of the route it is leaving for.
+ * While a page plays its EXIT animation it keeps rendering its own content
+ * (the router context it had while present) instead of the next route's.
+ * While the page is present the context stays live, so `router.refresh()` —
+ * the Sanity Presentation preview, Server Actions — updates the page; the old
+ * version froze it forever, so a refresh never reached the page.
  */
 const FrozenRoute = ({ children }: { children: ReactNode }) => {
   const context = useContext(LayoutRouterContext)
-  const frozen = useRef(context).current
+  const isPresent = useIsPresent()
+  const lastPresent = useRef(context)
+  if (isPresent) lastPresent.current = context
+  const value = isPresent ? context : lastPresent.current
 
-  if (!frozen) return <>{children}</>
+  if (!value) return <>{children}</>
 
   return (
-    <LayoutRouterContext.Provider value={frozen}>
+    <LayoutRouterContext.Provider value={value}>
       {children}
     </LayoutRouterContext.Provider>
   )
