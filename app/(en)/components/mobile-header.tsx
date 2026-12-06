@@ -13,8 +13,9 @@ const MobileHeader = ({ locale }: { locale: Locale }) => {
       id="MobileHeader"
       className="pointer-events-none fixed top-0 left-0 z-11 hidden h-[80px] w-full p-5 loaded:opacity-100 opacity-0 loaded:[transition:opacity_1.25s_2.25s] max-mtablet:grid max-mtablet:grid-cols-[1fr_auto_1fr] max-mtablet:items-center"
     >
+      {/* Named by its visible "EN ID" plus screen-reader-only text: an
+          aria-label would hide the visible text (WCAG 2.5.3 Label in Name). */}
       <Link
-        aria-label="Language Toggle"
         href={isId ? "/" : "/id"}
         className="col-start-1 row-start-1 block justify-self-start"
       >
@@ -31,6 +32,7 @@ const MobileHeader = ({ locale }: { locale: Locale }) => {
             {lang.toUpperCase()}
           </span>
         ))}
+        <span className="sr-only"> Language Toggle</span>
       </Link>
       <span className="pointer-events-auto col-start-2 row-start-1 h-[40px] justify-self-center transition-opacity">
         <Image src={herbamojoLogo} alt="herbamojo" className="h-full w-auto" />

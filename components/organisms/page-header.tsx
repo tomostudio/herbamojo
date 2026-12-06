@@ -92,8 +92,9 @@ const PageHeader = ({
           wrapperClassName,
         )}
       >
+        {/* Named by its visible "EN ID" plus screen-reader-only text: an
+            aria-label would hide the visible text (WCAG 2.5.3 Label in Name). */}
         <Link
-          aria-label="Language Toggle"
           href={(isId ? urlTargetEn : urlTargetId) as Route}
           className={cn(
             "col-start-1 row-start-1 block justify-self-start font-amarillo text-[21px] leading-4",
@@ -104,11 +105,11 @@ const PageHeader = ({
         >
           <span className={languageClass(!isId)}>EN</span>
           <span className={languageClass(isId)}>ID</span>
+          <span className="sr-only"> Language Toggle</span>
         </Link>
         {!hideTitle &&
           (journal ? (
             <Link
-              aria-label="Back to Journal"
               href={isId ? "/id/journal" : "/journal"}
               className={cn(
                 "pointer-events-auto col-start-2 row-start-1 cursor-pointer justify-self-center font-amarillo text-[21px] uppercase leading-4 transition-colors",

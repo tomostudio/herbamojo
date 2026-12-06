@@ -31,9 +31,10 @@ const SectionNav = ({
       <div className="pointer-events-none relative mx-auto grid min-h-full w-full max-w-[1200px] grid-cols-2 grid-rows-1">
         <div className="col-start-1 block justify-self-start">
           {(["en", "id"] as const).map((lang) => (
+            // Named "EN English" / "ID Indonesia": an aria-label would hide
+            // the visible text (WCAG 2.5.3 Label in Name).
             <Link
               key={lang}
-              aria-label={lang === "en" ? "English" : "Indonesia"}
               href={lang === "en" ? "/" : "/id"}
               className={cn(
                 "pointer-events-auto inline-block align-top font-amarillo text-[21px] text-white leading-4 transition-colors first:mr-[10px]",
@@ -43,6 +44,9 @@ const SectionNav = ({
               )}
             >
               {lang.toUpperCase()}
+              <span className="sr-only">
+                {lang === "en" ? " English" : " Indonesia"}
+              </span>
             </Link>
           ))}
         </div>

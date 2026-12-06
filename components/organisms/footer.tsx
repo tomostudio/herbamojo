@@ -34,22 +34,17 @@ const Footer = ({ settings, footer, locale, className }: FooterProps) => {
       <div className="mx-auto grid min-h-full w-full max-w-[1000px] grid-cols-2 grid-rows-1 items-end max-mtablet:max-w-[1200px] max-tablet:max-w-[1050px] max-mtablet:items-center">
         {!settings.journalDisable && (
           <div className="col-start-1 flex flex-col flex-nowrap content-center items-start justify-center justify-self-start font-amarillo text-[24px] leading-[100%] max-mtablet:text-[16px]">
-            <Link
-              aria-label="Home"
-              href={isId ? "/id" : "/"}
-              className={NAV_LINK}
-            >
+            {/* Named by their visible CMS labels (WCAG 2.5.3 Label in Name). */}
+            <Link href={isId ? "/id" : "/"} className={NAV_LINK}>
               {settings.navigation.home[locale]}
             </Link>
             <Link
-              aria-label="Authentication"
               href={(isId ? `/id/${authSlug}` : `/${authSlug}`) as Route}
               className={NAV_LINK}
             >
               {settings.navigation.authentication[locale]}
             </Link>
             <Link
-              aria-label="Journal"
               href={(isId ? `/id${journalSlug}` : journalSlug) as Route}
               className={NAV_LINK}
             >

@@ -1,5 +1,33 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test } from "@playwright/test"
+
+/**
+ * Every page loads behind an overlay and fades its content in once its loader
+ * puts `loaded` on the body; the home and authentication pages stage further
+ * reveals over the next few seconds. Wait until that has finished (no CSS
+ * animation or transition running for a second) so axe audits the page people
+ * actually see, not a frame halfway through a fade, where colours are blended
+ * and only some of the content counts as visible.
+ */
+async function waitForReveal(page: Page) {
+  await page.waitForFunction(() => document.body.classList.contains("loaded"))
+  await page.waitForFunction(() => {
+    const w = window as Window & { __quietSince?: number }
+    const moving = document
+      .getAnimations()
+      .some(
+        (a) =>
+          a.playState === "running" &&
+          a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY,
+      )
+    if (moving) {
+      w.__quietSince = undefined
+      return false
+    }
+    w.__quietSince ??= performance.now()
+    return performance.now() - w.__quietSince >= 1000
+  })
+}
 
 /**
  * Add every route here (and one example per dynamic route). Journal posts
@@ -26,6 +54,7 @@ for (const path of PAGES) {
 
     const response = await page.goto(path)
     expect(response?.status()).toBeLessThan(400)
+    await waitForReveal(page)
 
     const { violations } = await new AxeBuilder({ page }).analyze()
     const serious = violations
