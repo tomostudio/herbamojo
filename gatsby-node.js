@@ -390,6 +390,16 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
   }
 };
 
+// React Compiler: automatic memoization for function components (class
+// components are skipped). React 18 needs `target: '18'` + react-compiler-runtime.
+// Opt a component out with a "use no memo" directive.
+exports.onCreateBabelConfig = ({ actions }) => {
+  actions.setBabelPlugin({
+    name: require.resolve('babel-plugin-react-compiler'),
+    options: { target: '18' },
+  });
+};
+
 exports.onCreateWebpackConfig = ({ stage, actions }) => {
   actions.setWebpackConfig({
     resolve: {

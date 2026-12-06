@@ -169,6 +169,38 @@ body.loaded main {
   @include transition(opacity $loading-transition);
 }
 
+// ACCESSIBILITY
+// Visible keyboard focus (mouse clicks don't trigger :focus-visible).
+// :where() keeps specificity low so existing component focus styles still win.
+:where(a, button, [role='button'], summary, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+// <main> only receives focus from the skip link; don't outline the whole page.
+main:focus {
+  outline: none;
+}
+// "Skip to content": hidden until focused with the keyboard.
+.skiplink {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1000;
+  padding: 8px 16px;
+  background: white;
+  color: black;
+
+  &:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .hidden {
   position: absolute;
   top: 0px;

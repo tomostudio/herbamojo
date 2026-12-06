@@ -388,7 +388,7 @@ export const query = graphql`query ($slug: String!, $indo: Boolean!) {
           listcolorblack
           thumbimage {
             childImageSharp {
-              gatsbyImageData(layout: FULL_WIDTH)
+              gatsbyImageData(placeholder: BLURRED, layout: FULL_WIDTH)
             }
           }
           slug

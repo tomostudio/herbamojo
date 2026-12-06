@@ -40,6 +40,9 @@ let LoadAnimationDelay = 3500;
 let LoadAnimationTimeout = null;
 
 export default function AuthenticationPage(props) {
+  // Opt out of the React Compiler: GSAP/lottie instances live in plain
+  // variables reassigned inside effects, which memoization must not touch.
+  'use no memo';
   let inviewinit = false;
   let bottleLottie = null;
   let AutScrollSnap, ForceVH;

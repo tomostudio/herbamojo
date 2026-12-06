@@ -6,6 +6,17 @@ import maisonMonoBold from 'fonts/MaisonMono-Bold.woff2';
 import maisonMonoItalic from 'fonts/MaisonMono-Italic.woff2';
 import amarilloUSAF from 'fonts/AmarilloUSAF.woff2';
 export default class Layout extends React.Component {
+  // Move focus to <main> without changing the URL hash, so the skip link
+  // doesn't trigger a Gatsby route update (extra analytics page views) or
+  // fight the custom scroll handling. The href stays as a no-JS fallback.
+  skipToMain = (e) => {
+    const main = document.getElementById(this.props.mainID);
+    if (!main) return;
+    e.preventDefault();
+    main.setAttribute('tabindex', '-1');
+    main.focus({ preventScroll: true });
+  };
+
   render() {
     return (
       <StaticQuery
@@ -49,6 +60,15 @@ export default class Layout extends React.Component {
 
           const props = this.props;
           return (
+            <>
+            {/* First focusable element: lets keyboard users jump to <main>. */}
+            <a
+              className='skiplink'
+              href={`#${props.mainID}`}
+              onClick={this.skipToMain}
+            >
+              {props.indonesia ? 'Langsung ke konten' : 'Skip to content'}
+            </a>
             <main
               className={`${props.mainClass} ${props.indonesia ? `id` : `en`}`}
               id={props.mainID}
@@ -116,6 +136,7 @@ export default class Layout extends React.Component {
               </Helmet>
               {props.children}
             </main>
+            </>
           );
         }}
       />
