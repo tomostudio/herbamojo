@@ -32,18 +32,23 @@ specific to this project. `AGENTS.md` holds the same rules for other agents.
 - **Never change markup, classes, styles or animations as part of tooling work** — the site must look and
   move exactly as it does (it reproduces the original Gatsby build).
 - **npm**, not yarn.
-- **React Compiler in opt-in (`annotation`) mode**: only components/hooks with the `"use memo"` directive are
-  compiled, because the scroll/GSAP interactions rely on refs and effect timing. Opt in one component at a
-  time and check its animations in a preview. `useMemo`/`useCallback` in existing code stay.
+- **React Compiler is on (`reactCompiler: true`) with per-file opt-outs**: files whose scroll/GSAP/lottie/Glide
+  interactions rely on refs, effect timing or DOM changes made outside React start with a module-level
+  `"use no memo"` directive (home and authentication pages, popup, ingredient selector, shop/stockist sliders,
+  `usePageLoader`, the page-transition HOCs). New code like that opts out the same way; check animations in a
+  preview before removing an opt-out. `useMemo`/`useCallback` in existing code stay.
 - **CSP is Report-Only** (`CSP_HEADER` in `next.config.ts`) until the live console shows no reports — the GTM
   container can inject tags from hosts not listed. HSTS has no `includeSubDomains`/`preload`, and
   `Referrer-Policy` stays at the original's `same-origin`.
 - **No Lenis, no `@gsap/react`**: the pages run their own scroll-snap/scroll scripts (`utils/interactions`).
   GSAP is imported straight from `gsap` where it is used.
-- **No skip link / `<main id="main">` / global `:focus-visible` outline**: each page's `<main>` id is what its
-  page loader looks up, and some controls are deliberately drawn without an outline.
+- **Skip link targets `#main` inside `<main>`, not `<main id="main">`**: each page's `<main>` keeps its own id,
+  which its page loader and scroll snap look up, so `id="main"` sits on the layout's content container
+  (`components/templates/layout.tsx`). The link (`app/wrapper.tsx`) moves focus without changing the URL hash.
+  The global `:focus-visible` outline lives in the base layer, so controls with `focus:outline-none` keep it.
 - **`SanityImage` keeps the site's own wrapper markup** (spacer + `fill` image), not the starter's bare
-  `<img>` with blur placeholder; its `alt` is a required prop rather than read from the CMS.
+  `<img>`; its `alt` is a required prop rather than read from the CMS. The blur placeholder comes from
+  `image.lqip`, so every image in a query is projected with `IMAGE_FIELDS` (`sanity/lib/projections.ts`).
 - **Existing links stay on `next/link` / `<a>`**; `Link` is for new code.
 - **Analytics** come from CMS → Settings → Analytics (Tag Manager, gtag, Meta Pixel —
   `components/atoms/analytics.tsx`). The starter's GA4 (`NEXT_PUBLIC_GA_ID`) is wired but must stay empty

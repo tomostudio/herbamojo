@@ -86,6 +86,49 @@
   ::selection {
     background: var(--color-green);
   }
+
+  /* Visible keyboard focus only: mouse and touch never match :focus-visible.
+     In the base layer, so controls drawn with focus:outline-none keep that. */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* The skip link's target is the whole page content: no ring around it. */
+  #main:focus {
+    outline: none;
+  }
+}
+
+@layer components {
+  /* "Skip to content" (app/wrapper.tsx): off screen until it has focus. */
+  .skip-link {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1000;
+    padding: 8px 16px;
+    background: white;
+    color: black;
+  }
+
+  .skip-link:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @keyframes ingbg-transitionout {

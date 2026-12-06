@@ -4,6 +4,7 @@ import { cn } from "@/utils/cn"
 
 type ContainerProps = {
   children: ReactNode
+  id?: string
   withoutPadding?: boolean
   withoutMaxWidth?: boolean
   outerClassName?: string
@@ -12,6 +13,7 @@ type ContainerProps = {
 
 const Container = ({
   children,
+  id,
   withoutPadding,
   withoutMaxWidth,
   outerClassName,
@@ -19,6 +21,7 @@ const Container = ({
 }: ContainerProps) => {
   return (
     <div
+      id={id}
       className={cn(
         !withoutPadding && "px-[15px] md:px-6 lg:px-[20px]",
         outerClassName,

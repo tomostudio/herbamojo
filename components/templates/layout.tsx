@@ -39,7 +39,10 @@ const Layout = ({
         mainClassName,
       )}
     >
+      {/* The skip link's target (app/wrapper.tsx). <main> keeps the page's
+          own id, which its loader and scroll snap look it up by. */}
       <Container
+        id="main"
         withoutPadding={withoutPadding}
         withoutMaxWidth={withoutMaxWidth}
       >

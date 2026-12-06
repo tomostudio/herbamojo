@@ -78,10 +78,16 @@ Brought in line with `tomostudio/next-interactive-starter`:
   `sanity/lib/fetch.ts` — add new ones there, or wrap the value in
   `stegaClean()` from `next-sanity`.
 - **Tag-based revalidation** — see [Content updates](#content-updates).
-- **React Compiler** — on in opt-in (`annotation`) mode: only components or
-  hooks starting with the `"use memo"` directive are compiled, so the scroll
-  and GSAP interactions behave exactly as before. Opt components in one at a
-  time and check them in a preview.
+- **React Compiler** — on for every component (`reactCompiler: true`). Files
+  whose scroll, GSAP, lottie or Glide interactions rely on refs, effect timing
+  or DOM changes made outside React opt out with a module-level
+  `"use no memo"` directive, so they behave exactly as before. Check
+  animations in a preview before removing an opt-out.
+- **Skip link and focus outline** — "Skip to content" (`app/wrapper.tsx`) is
+  the first focusable element and moves focus to `#main`, the content
+  container inside each page's `<main>` (whose own id the page loaders look
+  up). Keyboard focus gets a `:focus-visible` outline; controls drawn with
+  `focus:outline-none` keep it.
 - **`/llms.txt`** — a plain summary of the site for AI assistants (title,
   description, every sitemap page). 404 when `NEXT_PUBLIC_NOINDEX=true`.
 - **Playwright + axe** — `e2e/smoke.spec.ts`: every page loads with no console
@@ -109,8 +115,10 @@ Brought in line with `tomostudio/next-interactive-starter`:
   they are so their markup does not change.
 - **`SanityImage`** (`components/atoms/sanity-image.tsx`) — the site keeps its
   own version, whose wrapper markup the layouts are built around (the
-  starter's renders a bare `<img>` with a blur placeholder, which would change
-  the look). From the starter it takes `stegaClean` on the alt text.
+  starter's renders a bare `<img>`, which would change the look). From the
+  starter it takes `stegaClean` on the alt text and the LQIP blur placeholder:
+  project every image in a query with `IMAGE_FIELDS`
+  (`sanity/lib/projections.ts`) so it carries `lqip`.
 - **Error pages** — `app/(en)/error.tsx` / `app/(id)/error.tsx` when a page
   fails, `app/global-error.tsx` (the same "Oops" view in its own
   `<html>`/`<body>`) when the root layout itself fails.
@@ -131,10 +139,6 @@ Not taken from the starter, to keep the site exactly as it is:
 - **Lenis smooth scroll** and `@gsap/react` — the home and authentication
   pages run their own scroll-snap and scroll-driven scripts
   (`utils/interactions`), which a second scroll layer would change.
-- **The starter's accessibility layer** — its "Skip to content" link targets
-  `<main id="main">`, but every page's `<main>` carries its own id that the
-  page loaders look up; and its global `:focus-visible` outline would restyle
-  the controls the site deliberately draws without one.
 - **Biome's Tailwind class sorting** (`useTailwindSortedClasses`) — Biome 2.6
   sorts differently from 2.5 and would reorder classes in 129 places; inside
   `cn()` the order decides which conflicting class tailwind-merge keeps.

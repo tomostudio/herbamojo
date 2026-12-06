@@ -1,4 +1,7 @@
 "use client"
+// Kept out of the React Compiler: the ingredient change animation runs on
+// refs, timers and classes set on the DOM outside React.
+"use no memo"
 
 import { useCallback, useEffect, useRef } from "react"
 

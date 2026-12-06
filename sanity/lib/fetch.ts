@@ -42,11 +42,17 @@ async function isDraftMode(): Promise<boolean> {
 
 /**
  * Fields whose strings drive logic rather than visible text — hrefs, CSS
- * colours, the shop slider switches, analytics IDs — so the draft-mode edit
- * markers would break them. Sanity's default filter already skips URLs,
- * dates, slugs, `_`-prefixed keys and SEO fields.
+ * colours, the shop slider switches, analytics IDs, image placeholders — so
+ * the draft-mode edit markers would break them. Sanity's default filter
+ * already skips URLs, dates, slugs, `_`-prefixed keys and SEO fields.
  */
-const LOGIC_FIELDS = new Set(["link", "background", "analytics", "journalSlug"])
+const LOGIC_FIELDS = new Set([
+  "link",
+  "background",
+  "analytics",
+  "journalSlug",
+  "lqip",
+])
 
 const stegaFilter: FilterDefault = (props) => {
   const { sourcePath } = props

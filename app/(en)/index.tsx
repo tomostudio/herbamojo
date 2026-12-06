@@ -1,4 +1,7 @@
 "use client"
+// Kept out of the React Compiler: the scroll snap, section scrolling and popup
+// timing run on refs and effects whose timing must not change.
+"use no memo"
 
 import { useEffect, useRef, useState } from "react"
 

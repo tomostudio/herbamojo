@@ -65,6 +65,10 @@ const SanityImage = ({
   const dimensions = dimensionsFromRef(image.asset._ref)
   if (!dimensions) return null
 
+  // The blurred low-quality version shows until the image has loaded; the
+  // query has to ask for it (IMAGE_FIELDS in sanity/lib/projections.ts).
+  const lqip = stegaClean(image.lqip) || undefined
+
   return (
     <div className={cn("relative block overflow-hidden", className)}>
       <div
@@ -80,6 +84,8 @@ const SanityImage = ({
         // out of the alt text screen readers announce.
         alt={stegaClean(alt)}
         fill
+        placeholder={lqip ? "blur" : "empty"}
+        blurDataURL={lqip}
         sizes={sizes}
         loading={loading}
         fetchPriority={fetchPriority}

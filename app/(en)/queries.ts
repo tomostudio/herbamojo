@@ -1,5 +1,6 @@
 import { defineQuery } from "next-sanity"
 
+import { IMAGE_FIELDS } from "@/sanity/lib/projections"
 import type { Locale } from "@/types"
 
 import {
@@ -9,14 +10,27 @@ import {
   JOURNAL_CARD_PROJECTION_ID,
 } from "./journal/queries"
 
-/** The lists default to empty so a home document without them renders. */
+/**
+ * The lists default to empty so a home document without them renders. Every
+ * image carries its blur placeholder (IMAGE_FIELDS).
+ */
 export const HOME_QUERY = defineQuery(`*[_type == "home"][0]{
   ...,
-  "ingredients": ingredients{ ..., "items": coalesce(items, []) },
+  "popup": popup{ ..., "image": image{ ${IMAGE_FIELDS} } },
+  "hero": hero{
+    ...,
+    "background": background{ ${IMAGE_FIELDS} },
+    "backgroundMobile": backgroundMobile{ ${IMAGE_FIELDS} }
+  },
+  "about": about{ ..., "background": background{ ${IMAGE_FIELDS} } },
+  "ingredients": ingredients{
+    ...,
+    "items": coalesce(items[]{ ..., "image": image{ ${IMAGE_FIELDS} } }, [])
+  },
   "shop": shop{
     ...,
-    "onlineShop": coalesce(onlineShop, []),
-    "offlineShop": coalesce(offlineShop, []),
+    "onlineShop": coalesce(onlineShop[]{ ..., "image": image{ ${IMAGE_FIELDS} } }, []),
+    "offlineShop": coalesce(offlineShop[]{ ..., "image": image{ ${IMAGE_FIELDS} } }, []),
     "stockist": coalesce(stockist, [])
   }
 }`)

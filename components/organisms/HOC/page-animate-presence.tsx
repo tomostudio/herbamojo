@@ -1,4 +1,7 @@
 "use client"
+// Kept out of the React Compiler: the page transition's timing must not
+// change.
+"use no memo"
 
 import { AnimatePresence, motion } from "motion/react"
 import { usePathname } from "next/navigation"

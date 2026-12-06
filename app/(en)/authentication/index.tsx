@@ -1,4 +1,7 @@
 "use client"
+// Kept out of the React Compiler: the GSAP/lottie instances and the scroll
+// snap live in refs and variables reassigned inside effects.
+"use no memo"
 
 import gsap from "gsap"
 import lottie, { type AnimationItem } from "lottie-web"

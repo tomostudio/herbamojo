@@ -1,3 +1,7 @@
+// Kept out of the React Compiler: the popup's state classes are moved on its
+// DOM node outside React.
+"use no memo"
+
 import type { Route } from "next"
 import Link from "next/link"
 import { type Ref, useRef } from "react"

@@ -1,4 +1,7 @@
 "use client"
+// Kept out of the React Compiler: the latest postload is written to a ref
+// during render, and the page loader's timing must not change.
+"use no memo"
 
 import { useEffect, useRef } from "react"
 import { DisableScroll, LoaderClass } from "@/utils/interactions"

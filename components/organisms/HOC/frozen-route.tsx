@@ -1,4 +1,7 @@
 "use client"
+// Kept out of the React Compiler: it reads the frozen router context from a
+// ref during render.
+"use no memo"
 
 import { LayoutRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime"
 import { type ReactNode, useContext, useRef } from "react"

@@ -1,5 +1,6 @@
 import { defineQuery } from "next-sanity"
 
+import { IMAGE_FIELDS } from "@/sanity/lib/projections"
 import type { Locale } from "@/types"
 
 /*
@@ -21,14 +22,14 @@ export const IN_LANGUAGE_EN = `${SHOWN_ON_EN} && active == true`
 export const IN_LANGUAGE_ID = `${SHOWN_ON_ID} && active == true`
 
 export const JOURNAL_CARD_PROJECTION_EN = `
-  _id, thumbImage,
+  _id, "thumbImage": thumbImage{ ${IMAGE_FIELDS} },
   "date": date.en,
   "title": title.en,
   "slug": slug.en,
   "listColorBlack": coalesce(listColorBlack.en, false)`
 
 export const JOURNAL_CARD_PROJECTION_ID = `
-  _id, thumbImage,
+  _id, "thumbImage": thumbImage{ ${IMAGE_FIELDS} },
   "date": date.id,
   "title": title.id,
   "slug": slug.id,
@@ -62,12 +63,12 @@ export const JOURNAL_LIST_QUERIES: Record<Locale, string> = {
  */
 export const JOURNAL_DETAIL_QUERY_EN = defineQuery(`
 *[${SHOWN_ON_EN} && slug.en.current == $slug][0]{
-  _id, coverImage,
+  _id, "coverImage": coverImage{ ${IMAGE_FIELDS} },
   "date": date.en,
   "title": title.en,
   "slug": slug.en,
   "headerColorBlack": coalesce(headerColorBlack.en, false),
-  "body": body.en,
+  "body": body.en[]{ ..., _type == "image" => { ${IMAGE_FIELDS} } },
   "excerpt": excerpt.en,
   "altSlug": select(showOn.id == true => slug.id.current),
   "related": coalesce(related[@->showOn.en == true && defined(@->slug.en.current)]->{ ${JOURNAL_CARD_PROJECTION_EN} }, [])
@@ -75,12 +76,12 @@ export const JOURNAL_DETAIL_QUERY_EN = defineQuery(`
 
 export const JOURNAL_DETAIL_QUERY_ID = defineQuery(`
 *[${SHOWN_ON_ID} && slug.id.current == $slug][0]{
-  _id, coverImage,
+  _id, "coverImage": coverImage{ ${IMAGE_FIELDS} },
   "date": date.id,
   "title": title.id,
   "slug": slug.id,
   "headerColorBlack": coalesce(headerColorBlack.id, false),
-  "body": body.id,
+  "body": body.id[]{ ..., _type == "image" => { ${IMAGE_FIELDS} } },
   "excerpt": excerpt.id,
   "altSlug": select(showOn.en == true => slug.en.current),
   "related": coalesce(related[@->showOn.id == true && defined(@->slug.id.current)]->{ ${JOURNAL_CARD_PROJECTION_ID} }, [])

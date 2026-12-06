@@ -592,7 +592,7 @@ export type AllSanitySchemaTypes =
 
 // Source: app/(en)/journal/queries.ts
 // Variable: JOURNAL_LIST_QUERY_EN
-// Query: {  "items": *[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true] | order(date.en desc, listOrder.en asc) [$start...$end]{      _id, thumbImage,  "date": date.en,  "title": title.en,  "slug": slug.en,  "listColorBlack": coalesce(listColorBlack.en, false)  },  "total": count(*[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true])}
+// Query: {  "items": *[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true] | order(date.en desc, listOrder.en asc) [$start...$end]{      _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },  "date": date.en,  "title": title.en,  "slug": slug.en,  "listColorBlack": coalesce(listColorBlack.en, false)  },  "total": count(*[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true])}
 export type JOURNAL_LIST_QUERY_EN_RESULT = {
   items: Array<{
     _id: string;
@@ -603,6 +603,7 @@ export type JOURNAL_LIST_QUERY_EN_RESULT = {
       crop?: SanityImageCrop;
       alt?: string;
       _type: "image";
+      lqip: string | null;
     } | null;
     date: string | null;
     title: string | null;
@@ -614,7 +615,7 @@ export type JOURNAL_LIST_QUERY_EN_RESULT = {
 
 // Source: app/(en)/journal/queries.ts
 // Variable: JOURNAL_LIST_QUERY_ID
-// Query: {  "items": *[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true] | order(date.id desc, listOrder.id asc) [$start...$end]{      _id, thumbImage,  "date": date.id,  "title": title.id,  "slug": slug.id,  "listColorBlack": coalesce(listColorBlack.id, false)  },  "total": count(*[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true])}
+// Query: {  "items": *[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true] | order(date.id desc, listOrder.id asc) [$start...$end]{      _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },  "date": date.id,  "title": title.id,  "slug": slug.id,  "listColorBlack": coalesce(listColorBlack.id, false)  },  "total": count(*[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true])}
 export type JOURNAL_LIST_QUERY_ID_RESULT = {
   items: Array<{
     _id: string;
@@ -625,6 +626,7 @@ export type JOURNAL_LIST_QUERY_ID_RESULT = {
       crop?: SanityImageCrop;
       alt?: string;
       _type: "image";
+      lqip: string | null;
     } | null;
     date: string | null;
     title: string | null;
@@ -636,7 +638,7 @@ export type JOURNAL_LIST_QUERY_ID_RESULT = {
 
 // Source: app/(en)/journal/queries.ts
 // Variable: JOURNAL_DETAIL_QUERY_EN
-// Query: *[_type == "post" && showOn.en == true && defined(slug.en.current) && slug.en.current == $slug][0]{  _id, coverImage,  "date": date.en,  "title": title.en,  "slug": slug.en,  "headerColorBlack": coalesce(headerColorBlack.en, false),  "body": body.en,  "excerpt": excerpt.en,  "altSlug": select(showOn.id == true => slug.id.current),  "related": coalesce(related[@->showOn.en == true && defined(@->slug.en.current)]->{   _id, thumbImage,  "date": date.en,  "title": title.en,  "slug": slug.en,  "listColorBlack": coalesce(listColorBlack.en, false) }, [])}
+// Query: *[_type == "post" && showOn.en == true && defined(slug.en.current) && slug.en.current == $slug][0]{  _id, "coverImage": coverImage{ ..., "lqip": asset->metadata.lqip },  "date": date.en,  "title": title.en,  "slug": slug.en,  "headerColorBlack": coalesce(headerColorBlack.en, false),  "body": body.en[]{ ..., _type == "image" => { ..., "lqip": asset->metadata.lqip } },  "excerpt": excerpt.en,  "altSlug": select(showOn.id == true => slug.id.current),  "related": coalesce(related[@->showOn.en == true && defined(@->slug.en.current)]->{   _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },  "date": date.en,  "title": title.en,  "slug": slug.en,  "listColorBlack": coalesce(listColorBlack.en, false) }, [])}
 export type JOURNAL_DETAIL_QUERY_EN_RESULT = {
   _id: string;
   coverImage: {
@@ -646,12 +648,43 @@ export type JOURNAL_DETAIL_QUERY_EN_RESULT = {
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
+    lqip: string | null;
   } | null;
   date: string | null;
   title: string | null;
   slug: Slug;
   headerColorBlack: boolean | false;
-  body: BlockContent | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?: "blockquote" | "h1" | "h2" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          blank?: boolean;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        _type: "image";
+        _key: string;
+        lqip: string | null;
+      }
+  > | null;
   excerpt: string | null;
   altSlug: string | null;
   related:
@@ -664,6 +697,7 @@ export type JOURNAL_DETAIL_QUERY_EN_RESULT = {
           crop?: SanityImageCrop;
           alt?: string;
           _type: "image";
+          lqip: string | null;
         } | null;
         date: string | null;
         title: string | null;
@@ -675,7 +709,7 @@ export type JOURNAL_DETAIL_QUERY_EN_RESULT = {
 
 // Source: app/(en)/journal/queries.ts
 // Variable: JOURNAL_DETAIL_QUERY_ID
-// Query: *[_type == "post" && showOn.id == true && defined(slug.id.current) && slug.id.current == $slug][0]{  _id, coverImage,  "date": date.id,  "title": title.id,  "slug": slug.id,  "headerColorBlack": coalesce(headerColorBlack.id, false),  "body": body.id,  "excerpt": excerpt.id,  "altSlug": select(showOn.en == true => slug.en.current),  "related": coalesce(related[@->showOn.id == true && defined(@->slug.id.current)]->{   _id, thumbImage,  "date": date.id,  "title": title.id,  "slug": slug.id,  "listColorBlack": coalesce(listColorBlack.id, false) }, [])}
+// Query: *[_type == "post" && showOn.id == true && defined(slug.id.current) && slug.id.current == $slug][0]{  _id, "coverImage": coverImage{ ..., "lqip": asset->metadata.lqip },  "date": date.id,  "title": title.id,  "slug": slug.id,  "headerColorBlack": coalesce(headerColorBlack.id, false),  "body": body.id[]{ ..., _type == "image" => { ..., "lqip": asset->metadata.lqip } },  "excerpt": excerpt.id,  "altSlug": select(showOn.en == true => slug.en.current),  "related": coalesce(related[@->showOn.id == true && defined(@->slug.id.current)]->{   _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },  "date": date.id,  "title": title.id,  "slug": slug.id,  "listColorBlack": coalesce(listColorBlack.id, false) }, [])}
 export type JOURNAL_DETAIL_QUERY_ID_RESULT = {
   _id: string;
   coverImage: {
@@ -685,12 +719,43 @@ export type JOURNAL_DETAIL_QUERY_ID_RESULT = {
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
+    lqip: string | null;
   } | null;
   date: string | null;
   title: string | null;
   slug: Slug;
   headerColorBlack: boolean | false;
-  body: BlockContent | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?: "blockquote" | "h1" | "h2" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          blank?: boolean;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        _type: "image";
+        _key: string;
+        lqip: string | null;
+      }
+  > | null;
   excerpt: string | null;
   altSlug: string | null;
   related:
@@ -703,6 +768,7 @@ export type JOURNAL_DETAIL_QUERY_ID_RESULT = {
           crop?: SanityImageCrop;
           alt?: string;
           _type: "image";
+          lqip: string | null;
         } | null;
         date: string | null;
         title: string | null;
@@ -766,7 +832,7 @@ export type JOURNAL_SLUGS_QUERY_ID_RESULT = Array<{
 
 // Source: app/(en)/queries.ts
 // Variable: HOME_QUERY
-// Query: *[_type == "home"][0]{  ...,  "ingredients": ingredients{ ..., "items": coalesce(items, []) },  "shop": shop{    ...,    "onlineShop": coalesce(onlineShop, []),    "offlineShop": coalesce(offlineShop, []),    "stockist": coalesce(stockist, [])  }}
+// Query: *[_type == "home"][0]{  ...,  "popup": popup{ ..., "image": image{ ..., "lqip": asset->metadata.lqip } },  "hero": hero{    ...,    "background": background{ ..., "lqip": asset->metadata.lqip },    "backgroundMobile": backgroundMobile{ ..., "lqip": asset->metadata.lqip }  },  "about": about{ ..., "background": background{ ..., "lqip": asset->metadata.lqip } },  "ingredients": ingredients{    ...,    "items": coalesce(items[]{ ..., "image": image{ ..., "lqip": asset->metadata.lqip } }, [])  },  "shop": shop{    ...,    "onlineShop": coalesce(onlineShop[]{ ..., "image": image{ ..., "lqip": asset->metadata.lqip } }, []),    "offlineShop": coalesce(offlineShop[]{ ..., "image": image{ ..., "lqip": asset->metadata.lqip } }, []),    "stockist": coalesce(stockist, [])  }}
 export type HOME_QUERY_RESULT = {
   _id: string;
   _type: "home";
@@ -785,40 +851,43 @@ export type HOME_QUERY_RESULT = {
       _type: "image";
     };
   };
-  hero?: {
+  hero: {
     title?: LocaleString;
-    background?: {
+    background: {
       asset?: SanityImageAssetReference;
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
       alt?: string;
       _type: "image";
-    };
-    backgroundMobile?: {
+      lqip: string | null;
+    } | null;
+    backgroundMobile: {
       asset?: SanityImageAssetReference;
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
       alt?: string;
       _type: "image";
-    };
+      lqip: string | null;
+    } | null;
     know?: LocaleString;
     your?: LocaleString;
     strength?: LocaleString;
     getYours?: LocaleString;
     shopFloat?: LocaleString;
-  };
-  about?: {
+  } | null;
+  about: {
     title?: LocaleString;
-    background?: {
+    background: {
       asset?: SanityImageAssetReference;
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
       alt?: string;
       _type: "image";
-    };
+      lqip: string | null;
+    } | null;
     description?: LocaleText;
     pomInfoLine1?: LocaleString;
     pomInfoLine2?: LocaleString;
@@ -826,7 +895,7 @@ export type HOME_QUERY_RESULT = {
     certHalal?: LocaleString;
     certQuality?: LocaleString;
     certQuadra?: LocaleString;
-  };
+  } | null;
   benefits?: {
     title?: LocaleString;
     stamina?: {
@@ -852,14 +921,15 @@ export type HOME_QUERY_RESULT = {
       | Array<{
           title?: LocaleString;
           description?: LocaleText;
-          image?: {
+          image: {
             asset?: SanityImageAssetReference;
             media?: unknown;
             hotspot?: SanityImageHotspot;
             crop?: SanityImageCrop;
             alt?: string;
             _type: "image";
-          };
+            lqip: string | null;
+          } | null;
           _type: "ingredient";
           _key: string;
         }>
@@ -871,14 +941,15 @@ export type HOME_QUERY_RESULT = {
     onlineShopSliderOption?: "NOMOBILE" | "NORMAL" | "NOSLIDER";
     onlineShop:
       | Array<{
-          image?: {
+          image: {
             asset?: SanityImageAssetReference;
             media?: unknown;
             hotspot?: SanityImageHotspot;
             crop?: SanityImageCrop;
             alt?: string;
             _type: "image";
-          };
+            lqip: string | null;
+          } | null;
           link?: string;
           background?: string;
           _type: "shopItem";
@@ -889,14 +960,15 @@ export type HOME_QUERY_RESULT = {
     offlineShopSliderOption?: "NOMOBILE" | "NORMAL" | "NOSLIDER";
     offlineShop:
       | Array<{
-          image?: {
+          image: {
             asset?: SanityImageAssetReference;
             media?: unknown;
             hotspot?: SanityImageHotspot;
             crop?: SanityImageCrop;
             alt?: string;
             _type: "image";
-          };
+            lqip: string | null;
+          } | null;
           link?: string;
           background?: string;
           _type: "shopItem";
@@ -918,21 +990,22 @@ export type HOME_QUERY_RESULT = {
     title?: LocaleString;
     viewAll?: LocaleString;
   };
-  popup?: {
+  popup: {
     enable?: boolean;
     always?: boolean;
-    image?: {
+    image: {
       asset?: SanityImageAssetReference;
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
       alt?: string;
       _type: "image";
-    };
+      lqip: string | null;
+    } | null;
     content?: LocaleString;
     buttonText?: LocaleString;
     link?: LocaleString;
-  };
+  } | null;
 } | null;
 
 // Source: app/(en)/queries.ts
@@ -953,7 +1026,7 @@ export type HOME_SEO_QUERY_RESULT = {
 
 // Source: app/(en)/queries.ts
 // Variable: HOME_JOURNALS_QUERY_EN
-// Query: *[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true] | order(date.en desc) [0...4]{    _id, thumbImage,  "date": date.en,  "title": title.en,  "slug": slug.en,  "listColorBlack": coalesce(listColorBlack.en, false)}
+// Query: *[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true] | order(date.en desc) [0...4]{    _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },  "date": date.en,  "title": title.en,  "slug": slug.en,  "listColorBlack": coalesce(listColorBlack.en, false)}
 export type HOME_JOURNALS_QUERY_EN_RESULT = Array<{
   _id: string;
   thumbImage: {
@@ -963,6 +1036,7 @@ export type HOME_JOURNALS_QUERY_EN_RESULT = Array<{
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
+    lqip: string | null;
   } | null;
   date: string | null;
   title: string | null;
@@ -972,7 +1046,7 @@ export type HOME_JOURNALS_QUERY_EN_RESULT = Array<{
 
 // Source: app/(en)/queries.ts
 // Variable: HOME_JOURNALS_QUERY_ID
-// Query: *[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true] | order(date.id desc) [0...4]{    _id, thumbImage,  "date": date.id,  "title": title.id,  "slug": slug.id,  "listColorBlack": coalesce(listColorBlack.id, false)}
+// Query: *[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true] | order(date.id desc) [0...4]{    _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },  "date": date.id,  "title": title.id,  "slug": slug.id,  "listColorBlack": coalesce(listColorBlack.id, false)}
 export type HOME_JOURNALS_QUERY_ID_RESULT = Array<{
   _id: string;
   thumbImage: {
@@ -982,6 +1056,7 @@ export type HOME_JOURNALS_QUERY_ID_RESULT = Array<{
     crop?: SanityImageCrop;
     alt?: string;
     _type: "image";
+    lqip: string | null;
   } | null;
   date: string | null;
   title: string | null;
@@ -1089,18 +1164,18 @@ export type FOOTER_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n{\n  "items": *[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true] | order(date.en desc, listOrder.en asc) [$start...$end]{\n    \n  _id, thumbImage,\n  "date": date.en,\n  "title": title.en,\n  "slug": slug.en,\n  "listColorBlack": coalesce(listColorBlack.en, false)\n  },\n  "total": count(*[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true])\n}': JOURNAL_LIST_QUERY_EN_RESULT;
-    '\n{\n  "items": *[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true] | order(date.id desc, listOrder.id asc) [$start...$end]{\n    \n  _id, thumbImage,\n  "date": date.id,\n  "title": title.id,\n  "slug": slug.id,\n  "listColorBlack": coalesce(listColorBlack.id, false)\n  },\n  "total": count(*[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true])\n}': JOURNAL_LIST_QUERY_ID_RESULT;
-    '\n*[_type == "post" && showOn.en == true && defined(slug.en.current) && slug.en.current == $slug][0]{\n  _id, coverImage,\n  "date": date.en,\n  "title": title.en,\n  "slug": slug.en,\n  "headerColorBlack": coalesce(headerColorBlack.en, false),\n  "body": body.en,\n  "excerpt": excerpt.en,\n  "altSlug": select(showOn.id == true => slug.id.current),\n  "related": coalesce(related[@->showOn.en == true && defined(@->slug.en.current)]->{ \n  _id, thumbImage,\n  "date": date.en,\n  "title": title.en,\n  "slug": slug.en,\n  "listColorBlack": coalesce(listColorBlack.en, false) }, [])\n}': JOURNAL_DETAIL_QUERY_EN_RESULT;
-    '\n*[_type == "post" && showOn.id == true && defined(slug.id.current) && slug.id.current == $slug][0]{\n  _id, coverImage,\n  "date": date.id,\n  "title": title.id,\n  "slug": slug.id,\n  "headerColorBlack": coalesce(headerColorBlack.id, false),\n  "body": body.id,\n  "excerpt": excerpt.id,\n  "altSlug": select(showOn.en == true => slug.en.current),\n  "related": coalesce(related[@->showOn.id == true && defined(@->slug.id.current)]->{ \n  _id, thumbImage,\n  "date": date.id,\n  "title": title.id,\n  "slug": slug.id,\n  "listColorBlack": coalesce(listColorBlack.id, false) }, [])\n}': JOURNAL_DETAIL_QUERY_ID_RESULT;
+    '\n{\n  "items": *[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true] | order(date.en desc, listOrder.en asc) [$start...$end]{\n    \n  _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },\n  "date": date.en,\n  "title": title.en,\n  "slug": slug.en,\n  "listColorBlack": coalesce(listColorBlack.en, false)\n  },\n  "total": count(*[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true])\n}': JOURNAL_LIST_QUERY_EN_RESULT;
+    '\n{\n  "items": *[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true] | order(date.id desc, listOrder.id asc) [$start...$end]{\n    \n  _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },\n  "date": date.id,\n  "title": title.id,\n  "slug": slug.id,\n  "listColorBlack": coalesce(listColorBlack.id, false)\n  },\n  "total": count(*[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true])\n}': JOURNAL_LIST_QUERY_ID_RESULT;
+    '\n*[_type == "post" && showOn.en == true && defined(slug.en.current) && slug.en.current == $slug][0]{\n  _id, "coverImage": coverImage{ ..., "lqip": asset->metadata.lqip },\n  "date": date.en,\n  "title": title.en,\n  "slug": slug.en,\n  "headerColorBlack": coalesce(headerColorBlack.en, false),\n  "body": body.en[]{ ..., _type == "image" => { ..., "lqip": asset->metadata.lqip } },\n  "excerpt": excerpt.en,\n  "altSlug": select(showOn.id == true => slug.id.current),\n  "related": coalesce(related[@->showOn.en == true && defined(@->slug.en.current)]->{ \n  _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },\n  "date": date.en,\n  "title": title.en,\n  "slug": slug.en,\n  "listColorBlack": coalesce(listColorBlack.en, false) }, [])\n}': JOURNAL_DETAIL_QUERY_EN_RESULT;
+    '\n*[_type == "post" && showOn.id == true && defined(slug.id.current) && slug.id.current == $slug][0]{\n  _id, "coverImage": coverImage{ ..., "lqip": asset->metadata.lqip },\n  "date": date.id,\n  "title": title.id,\n  "slug": slug.id,\n  "headerColorBlack": coalesce(headerColorBlack.id, false),\n  "body": body.id[]{ ..., _type == "image" => { ..., "lqip": asset->metadata.lqip } },\n  "excerpt": excerpt.id,\n  "altSlug": select(showOn.en == true => slug.en.current),\n  "related": coalesce(related[@->showOn.id == true && defined(@->slug.id.current)]->{ \n  _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },\n  "date": date.id,\n  "title": title.id,\n  "slug": slug.id,\n  "listColorBlack": coalesce(listColorBlack.id, false) }, [])\n}': JOURNAL_DETAIL_QUERY_ID_RESULT;
     '\n*[_type == "post" && showOn.en == true && defined(slug.en.current) && slug.en.current == $slug][0]{\n  "title": title.en,\n  "seo_description": { "en": coalesce(seo.seo_description.en, excerpt.en) },\n  "seo_keywords": seo.seo_keywords.en,\n  "seo_image": seo.seo_image\n}': JOURNAL_SEO_QUERY_EN_RESULT;
     '\n*[_type == "post" && showOn.id == true && defined(slug.id.current) && slug.id.current == $slug][0]{\n  "title": title.id,\n  "seo_description": { "en": coalesce(seo.seo_description.id, excerpt.id) },\n  "seo_keywords": seo.seo_keywords.id,\n  "seo_image": seo.seo_image\n}': JOURNAL_SEO_QUERY_ID_RESULT;
     '\n*[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true]\n  | order(date.en desc, listOrder.en asc){ "slug": slug.en.current }': JOURNAL_SLUGS_QUERY_EN_RESULT;
     '\n*[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true]\n  | order(date.id desc, listOrder.id asc){ "slug": slug.id.current }': JOURNAL_SLUGS_QUERY_ID_RESULT;
-    '*[_type == "home"][0]{\n  ...,\n  "ingredients": ingredients{ ..., "items": coalesce(items, []) },\n  "shop": shop{\n    ...,\n    "onlineShop": coalesce(onlineShop, []),\n    "offlineShop": coalesce(offlineShop, []),\n    "stockist": coalesce(stockist, [])\n  }\n}': HOME_QUERY_RESULT;
+    '*[_type == "home"][0]{\n  ...,\n  "popup": popup{ ..., "image": image{ ..., "lqip": asset->metadata.lqip } },\n  "hero": hero{\n    ...,\n    "background": background{ ..., "lqip": asset->metadata.lqip },\n    "backgroundMobile": backgroundMobile{ ..., "lqip": asset->metadata.lqip }\n  },\n  "about": about{ ..., "background": background{ ..., "lqip": asset->metadata.lqip } },\n  "ingredients": ingredients{\n    ...,\n    "items": coalesce(items[]{ ..., "image": image{ ..., "lqip": asset->metadata.lqip } }, [])\n  },\n  "shop": shop{\n    ...,\n    "onlineShop": coalesce(onlineShop[]{ ..., "image": image{ ..., "lqip": asset->metadata.lqip } }, []),\n    "offlineShop": coalesce(offlineShop[]{ ..., "image": image{ ..., "lqip": asset->metadata.lqip } }, []),\n    "stockist": coalesce(stockist, [])\n  }\n}': HOME_QUERY_RESULT;
     '*[_type == "home"][0].seo': HOME_SEO_QUERY_RESULT;
-    '\n*[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true] | order(date.en desc) [0...4]{\n  \n  _id, thumbImage,\n  "date": date.en,\n  "title": title.en,\n  "slug": slug.en,\n  "listColorBlack": coalesce(listColorBlack.en, false)\n}': HOME_JOURNALS_QUERY_EN_RESULT;
-    '\n*[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true] | order(date.id desc) [0...4]{\n  \n  _id, thumbImage,\n  "date": date.id,\n  "title": title.id,\n  "slug": slug.id,\n  "listColorBlack": coalesce(listColorBlack.id, false)\n}': HOME_JOURNALS_QUERY_ID_RESULT;
+    '\n*[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true] | order(date.en desc) [0...4]{\n  \n  _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },\n  "date": date.en,\n  "title": title.en,\n  "slug": slug.en,\n  "listColorBlack": coalesce(listColorBlack.en, false)\n}': HOME_JOURNALS_QUERY_EN_RESULT;
+    '\n*[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true] | order(date.id desc) [0...4]{\n  \n  _id, "thumbImage": thumbImage{ ..., "lqip": asset->metadata.lqip },\n  "date": date.id,\n  "title": title.id,\n  "slug": slug.id,\n  "listColorBlack": coalesce(listColorBlack.id, false)\n}': HOME_JOURNALS_QUERY_ID_RESULT;
     '*[_type == "post" && active == true]{\n  "en": select(showOn.en == true => slug.en.current),\n  "id": select(showOn.id == true => slug.id.current)\n}': POST_PATHS_QUERY_RESULT;
     '*[_type == "generalSettings"][0]{ webTitle, seo }': METADATA_SETTINGS_QUERY_RESULT;
     '*[_type == "generalSettings"][0]': SETTINGS_QUERY_RESULT;

@@ -14,7 +14,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - CMS data only goes through `fetchPageData` / `sanityFetch` (`sanity/lib/fetch.ts`), which adds the `_type` cache tags and handles draft mode. Never call `client.fetch` directly.
 - In draft mode (Studio → Presentation) CMS strings carry invisible edit markers. Strings used for logic (class names, URLs, colours, comparisons) must be excluded in `stegaFilter` (`sanity/lib/fetch.ts`) or go through `stegaClean(...)`; metadata already fetches with `stega: false`.
 - New page or document type → add it to `presentationTool` (`sanity.config.tsx`), the sitemap (`app/sitemap-urls.ts`), `pathsFor` in `app/api/revalidate/route.ts` and `PAGES` in `e2e/smoke.spec.ts`.
-- The React Compiler runs in opt-in mode: only components/hooks with the `"use memo"` directive are compiled. Opt in one component at a time and check its animations in a preview.
+- The React Compiler is on for every component. Files whose scroll/GSAP/lottie/Glide interactions rely on refs, effect timing or DOM changes made outside React opt out with a module-level `"use no memo"` directive; check animations in a preview before removing one.
+- CMS images in a query are projected with `IMAGE_FIELDS` (`sanity/lib/projections.ts`) so `SanityImage` gets its LQIP blur placeholder.
 - `typedRoutes` is on: hrefs built at run time (CMS slugs and links) are cast with `as Route` (`import type { Route } from "next"`).
 - CMS images render through `SanityImage` (`components/atoms/sanity-image.tsx`) with a real `sizes`; new links go through `Link` (`components/atoms/link.tsx`). Existing links stay as they are.
 - Security headers and the Content-Security-Policy live in `next.config.ts`. The CSP is Report-Only for now; a new third-party host (script, iframe, font, API) goes into the right `CSP` directive.

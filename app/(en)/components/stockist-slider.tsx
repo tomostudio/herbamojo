@@ -1,4 +1,7 @@
 "use client"
+// Kept out of the React Compiler: Glide rewrites the slider markup outside
+// React.
+"use no memo"
 
 import type Glide from "@glidejs/glide"
 import type { Route } from "next"

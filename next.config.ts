@@ -85,12 +85,11 @@ const nextConfig: NextConfig = {
   // (`npm run typecheck` runs `next typegen` first).
   typedRoutes: true,
   poweredByHeader: false,
-  // React Compiler (needs `babel-plugin-react-compiler`) in opt-in mode: only
-  // components or hooks that start with the "use memo" directive are
-  // compiled. The site's scroll/GSAP interactions lean on refs and effects
-  // whose timing must not change, so nothing is compiled until a component is
-  // opted in and checked on its own.
-  reactCompiler: { compilationMode: "annotation" },
+  // React Compiler (needs `babel-plugin-react-compiler`) on every component.
+  // Files whose scroll/GSAP/lottie/Glide interactions lean on refs, effect
+  // timing or DOM changes made outside React opt out with a module-level
+  // "use no memo" directive (see CLAUDE.md).
+  reactCompiler: true,
   // The original Gatsby build emits trailing slashes on every page URL.
   trailingSlash: true,
   // Its "development" export points at raw TypeScript source, which
