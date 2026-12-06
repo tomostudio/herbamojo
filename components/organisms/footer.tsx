@@ -1,3 +1,4 @@
+import type { Route } from "next"
 import Link from "next/link"
 
 import SocialLinks from "@/components/molecules/social-links"
@@ -42,14 +43,14 @@ const Footer = ({ settings, footer, locale, className }: FooterProps) => {
             </Link>
             <Link
               aria-label="Authentication"
-              href={isId ? `/id/${authSlug}` : `/${authSlug}`}
+              href={(isId ? `/id/${authSlug}` : `/${authSlug}`) as Route}
               className={NAV_LINK}
             >
               {settings.navigation.authentication[locale]}
             </Link>
             <Link
               aria-label="Journal"
-              href={isId ? `/id${journalSlug}` : journalSlug}
+              href={(isId ? `/id${journalSlug}` : journalSlug) as Route}
               className={NAV_LINK}
             >
               {settings.navigation.journal[locale]}

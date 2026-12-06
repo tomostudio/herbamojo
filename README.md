@@ -10,7 +10,7 @@ that project is the reference for how every page should look and behave.
 
 ## Requirements
 
-Node is pinned in `.nvmrc`:
+Node 24 is pinned in `.nvmrc` (Amplify and CI install that version):
 
 ```bash
 nvm use
@@ -21,13 +21,16 @@ npm install
 
 Copy `.env.example` to `.env.local` and fill it in:
 
-| Variable | Notes |
-| --- | --- |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Public. |
-| `NEXT_PUBLIC_SANITY_DATASET` | Public, normally `production`. |
-| `NEXT_PUBLIC_SANITY_API_VERSION` | Public. |
-| `SANITY_API_READ_TOKEN` | **Server only**, Viewer role. Never give it a `NEXT_PUBLIC_` prefix — that inlines it into the client bundle and ships it to every visitor. Required by Visual Editing. |
-| `SANITY_REVALIDATE_SECRET` | Shared with the Sanity webhook below. `openssl rand -hex 32`. |
+| Variable                         | Notes                                                                                                                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID`  | Public.                                                                                                                                                                 |
+| `NEXT_PUBLIC_SANITY_DATASET`     | Public, normally `production`.                                                                                                                                          |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | Public.                                                                                                                                                                 |
+| `SANITY_API_READ_TOKEN`          | **Server only**, Viewer role. Never give it a `NEXT_PUBLIC_` prefix — that inlines it into the client bundle and ships it to every visitor. Required by Visual Editing. |
+| `SANITY_REVALIDATE_SECRET`       | Shared with the Sanity webhook below. `openssl rand -hex 32`.                                                                                                           |
+| `NEXT_PUBLIC_SITE_URL`           | The deploy's own origin; defaults to `https://herbamojo.id`.                                                                                                            |
+| `NEXT_PUBLIC_NOINDEX`            | `true` on staging/preview deploys: no indexing, no `/llms.txt`, no GA4.                                                                                                 |
+| `NEXT_PUBLIC_GA_ID`              | Optional GA4 ID. **Leave empty** — see [Template features](#template-features).                                                                                         |
 
 `.env.local` is git-ignored. Set the same variables in the hosting provider.
 
@@ -44,7 +47,7 @@ npm run dev          # development server
 npm run build        # production build (prerenders every page)
 npm run start        # serve the production build
 npm run lint         # biome: format, lint and import sorting
-npm run typecheck    # tsc --noEmit
+npm run typecheck    # next typegen (route types) + tsc --noEmit
 npm run typegen      # schema + GROQ queries → sanity/schema.json + sanity.types.ts
 npm run test:e2e     # Playwright + axe smoke tests (E2E_BASE_URL, default localhost:3000)
 ```
@@ -88,11 +91,55 @@ Brought in line with `tomostudio/next-interactive-starter`:
   typecheck on every push and pull request; then a production build and the
   e2e tests once the build secrets below are set.
 
-Not taken from the starter, to keep the site exactly as it is: its
-Content-Security-Policy and other extra security headers, `typedRoutes`,
-Lenis smooth scroll, the media library plugin, Google Analytics via
-`@next/third-parties` (this site has its own analytics component) and the
-package manager (this repo stays on npm).
+- **Dependencies** — on the starter's versions (December 2026): Next.js
+  16.4.6, React 19.3.1, GSAP 3.15.1, Motion 15, Sass 1.108, Sanity 6.27,
+  next-sanity 13.5, Biome 2.6, lint-staged 17 and Node 24.
+- **`typedRoutes`** — internal `href`s are type-checked against the app's
+  routes (`npm run typecheck` runs `next typegen` first). Hrefs built at run
+  time (CMS slugs, CMS links) are cast with `as Route`.
+- **Security headers** (`next.config.ts`) — the old site's headers plus HSTS,
+  `Permissions-Policy` and no `X-Powered-By`. The Content-Security-Policy
+  (site only, not `/admin`) is sent as **`Content-Security-Policy-Report-Only`**:
+  it reports violations in the browser console but blocks nothing, because
+  the Tag Manager container can load tags from hosts not listed there. See
+  step 5 under [Manual setup](#manual-setup-secrets-and-access).
+- **`Link`** (`components/atoms/link.tsx`) — for new links: external URLs
+  open in a new tab with `rel="noopener noreferrer"`, `mailto:`/`tel:` stay
+  plain, internal links get `aria-current="page"`. Existing links are left as
+  they are so their markup does not change.
+- **`SanityImage`** (`components/atoms/sanity-image.tsx`) — the site keeps its
+  own version, whose wrapper markup the layouts are built around (the
+  starter's renders a bare `<img>` with a blur placeholder, which would change
+  the look). From the starter it takes `stegaClean` on the alt text.
+- **Error pages** — `app/(en)/error.tsx` / `app/(id)/error.tsx` when a page
+  fails, `app/global-error.tsx` (the same "Oops" view in its own
+  `<html>`/`<body>`) when the root layout itself fails.
+- **Web app manifest** — `app/manifest.ts` (served at `/manifest.webmanifest`),
+  named after General Settings → Website Title, with the colours and icons of
+  the old `public/manifest.json`.
+- **Google Analytics 4** (optional) — `@next/third-parties`, only when
+  `NEXT_PUBLIC_GA_ID` is set, never with `NEXT_PUBLIC_NOINDEX=true` or in
+  draft mode. **Leave it empty**: the site already loads Tag Manager, gtag and
+  the Meta Pixel from CMS → Settings → Analytics
+  (`components/atoms/analytics.tsx`), and setting both counts every visit
+  twice. Only use it if GA4 moves out of the CMS.
+- **Media library in the Studio** — `sanity-plugin-media` (the **Media** tab
+  in `/admin`): browse, tag, search and replace assets, including unused ones.
+
+Not taken from the starter, to keep the site exactly as it is:
+
+- **Lenis smooth scroll** and `@gsap/react` — the home and authentication
+  pages run their own scroll-snap and scroll-driven scripts
+  (`utils/interactions`), which a second scroll layer would change.
+- **The starter's accessibility layer** — its "Skip to content" link targets
+  `<main id="main">`, but every page's `<main>` carries its own id that the
+  page loaders look up; and its global `:focus-visible` outline would restyle
+  the controls the site deliberately draws without one.
+- **Biome's Tailwind class sorting** (`useTailwindSortedClasses`) — Biome 2.6
+  sorts differently from 2.5 and would reorder classes in 129 places; inside
+  `cn()` the order decides which conflicting class tailwind-merge keeps.
+- The starter's `.agents/` skills folder, its `examples/` route and the
+  package manager (this repo stays on npm).
 
 ## Manual setup (secrets and access)
 
@@ -117,20 +164,30 @@ These need access outside the repo and are not done by the code:
 4. **TypeGen output** — run `npm run typegen` once and commit
    `sanity.types.ts` and `sanity/schema.json` (CI also attaches them to each
    run as the `sanity-types` artifact).
+5. **Enforcing the Content-Security-Policy** — after the deploy, browse the
+   live site (home, journal, a post, authentication) with the browser
+   console open and with the trackers running. Every
+   `[Report Only] Refused to …` message names a host the GTM container or a
+   page needs: add it to the right directive in `CSP` (`next.config.ts`).
+   Once nothing is reported, change `CSP_HEADER` to
+   `"Content-Security-Policy"`.
+6. **Google Analytics 4** — nothing to do while GA4 runs from the CMS. If it
+   ever moves out, clear the gtag ID in CMS → Settings → Analytics and set
+   `NEXT_PUBLIC_GA_ID` in Amplify (production only).
 
 ## Structure
 
 Follows the TOMO Studio conventions.
 
-| Path | Holds |
-| --- | --- |
-| `app/<page>/page.tsx` | Route entry: fetches data, exports `generateMetadata` and `revalidate`. No UI. |
-| `app/<page>/index.tsx` | The page's UI, receiving data as props. |
-| `app/<page>/queries.ts` | That page's GROQ queries. |
-| `components/` | Reusable UI as atoms / molecules / organisms / templates. Never fetches. |
-| `utils/fetchPageData/` | The only door to the CMS for a page. Always includes the site settings and footer. |
-| `sanity/schemas/` | Document and field definitions; new schemas must be registered in `index.tsx`. |
-| `styles/` | `tailwind.css` holds the design tokens (`@theme`), the custom variants for body state (`hover`, `loaded`, `revealed`, `snapon`, `menu-open`, `h-mid`, `h-less`) and the keyframes; `_fonts.scss` the `@font-face` rules; `_utils.scss` the body classes the scroll scripts toggle. Components are styled with utilities through `cn()`. |
+| Path                    | Holds                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/<page>/page.tsx`   | Route entry: fetches data, exports `generateMetadata` and `revalidate`. No UI.                                                                                                                                                                                                                                                          |
+| `app/<page>/index.tsx`  | The page's UI, receiving data as props.                                                                                                                                                                                                                                                                                                 |
+| `app/<page>/queries.ts` | That page's GROQ queries.                                                                                                                                                                                                                                                                                                               |
+| `components/`           | Reusable UI as atoms / molecules / organisms / templates. Never fetches.                                                                                                                                                                                                                                                                |
+| `utils/fetchPageData/`  | The only door to the CMS for a page. Always includes the site settings and footer.                                                                                                                                                                                                                                                      |
+| `sanity/schemas/`       | Document and field definitions; new schemas must be registered in `index.tsx`.                                                                                                                                                                                                                                                          |
+| `styles/`               | `tailwind.css` holds the design tokens (`@theme`), the custom variants for body state (`hover`, `loaded`, `revealed`, `snapon`, `menu-open`, `h-mid`, `h-less`) and the keyframes; `_fonts.scss` the `@font-face` rules; `_utils.scss` the body classes the scroll scripts toggle. Components are styled with utilities through `cn()`. |
 
 ## Content updates
 
@@ -139,13 +196,13 @@ Without the webhook an edit can sit unseen for up to a minute.
 
 To wire it up, in **sanity.io/manage → API → Webhooks**:
 
-| Field | Value |
-| --- | --- |
-| URL | `https://<domain>/api/revalidate/` |
-| Dataset | `production` |
-| Trigger on | Create, Update, Delete |
-| HTTP method | `POST` |
-| Secret | the value of `SANITY_REVALIDATE_SECRET` |
+| Field       | Value                                   |
+| ----------- | --------------------------------------- |
+| URL         | `https://<domain>/api/revalidate/`      |
+| Dataset     | `production`                            |
+| Trigger on  | Create, Update, Delete                  |
+| HTTP method | `POST`                                  |
+| Secret      | the value of `SANITY_REVALIDATE_SECRET` |
 
 The trailing slash matters. `trailingSlash` is on, so `/api/revalidate`
 answers with a 308 and many webhook senders do not follow redirects.
@@ -180,7 +237,9 @@ A few differences from the Gatsby build are deliberate:
   layout value its own switch has no branch for, so choosing it there renders
   an empty stockist section.
 
-The security headers (except `X-Frame-Options`, now `SAMEORIGIN` rather than
-`DENY` so the Studio's Presentation tool can frame the site), the `/journal/1` redirect, the sitemap's original paths
+The original security headers (except `X-Frame-Options`, now `SAMEORIGIN`
+rather than `DENY` so the Studio's Presentation tool can frame the site; the
+starter's additions are listed under [Template features](#template-features)),
+the `/journal/1` redirect, the sitemap's original paths
 (`/sitemap-index.xml` and `/sitemap-0.xml`) and the year-long caching of
 `/assets/*` all match the old site's Netlify configuration.

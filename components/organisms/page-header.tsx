@@ -1,5 +1,6 @@
 "use client"
 
+import type { Route } from "next"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 
@@ -93,7 +94,7 @@ const PageHeader = ({
       >
         <Link
           aria-label="Language Toggle"
-          href={isId ? urlTargetEn : urlTargetId}
+          href={(isId ? urlTargetEn : urlTargetId) as Route}
           className={cn(
             "col-start-1 row-start-1 block justify-self-start font-amarillo text-[21px] leading-4",
             journal

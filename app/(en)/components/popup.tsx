@@ -1,3 +1,4 @@
+import type { Route } from "next"
 import Link from "next/link"
 import { type Ref, useRef } from "react"
 
@@ -64,7 +65,7 @@ const Popup = ({ popup, locale, ref, onClose }: PopupProps) => {
             </div>
             {popupLink && (
               <Link
-                href={popupLink}
+                href={popupLink as Route}
                 className="mt-10 block border-2 border-green px-[10px] py-[6px] font-amarillo text-[28px] text-green leading-[28px] [transition:border_0.25s,color_0.25s,background_0.25s] hover:bg-green hover:text-white max-smaller:px-3 max-smaller:text-[24px] max-smaller:leading-[24px]"
               >
                 {popup.buttonText[locale]}

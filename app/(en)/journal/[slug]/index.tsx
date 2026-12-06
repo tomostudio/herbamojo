@@ -1,5 +1,6 @@
 import type { PortableTextComponents } from "@portabletext/react"
 import { PortableText } from "@portabletext/react"
+import type { Route } from "next"
 import Link from "next/link"
 
 import PageLoadReveal from "@/components/atoms/page-load-reveal"
@@ -36,7 +37,7 @@ const portableTextComponents: PortableTextComponents = {
     image: ({ value }: { value: SanityImageType }) =>
       value?.asset ? (
         <Link
-          href={urlForImage(value).url()}
+          href={urlForImage(value).url() as Route}
           target="_blank"
           rel="noopener noreferrer"
           className="relative block w-full max-w-[650px]!"
@@ -174,7 +175,7 @@ const JournalDetail = ({
                 {post.title}
               </div>
               <Link
-                href={prevHref ?? selfHref}
+                href={(prevHref ?? selfHref) as Route}
                 aria-disabled={!prevHref || undefined}
                 className={cn(
                   COVER_NAV,
@@ -185,7 +186,7 @@ const JournalDetail = ({
                 {journalTranslation.previousJournal[locale]}
               </Link>
               <Link
-                href={nextHref ?? selfHref}
+                href={(nextHref ?? selfHref) as Route}
                 aria-disabled={!nextHref || undefined}
                 className={cn(
                   COVER_NAV,
@@ -224,7 +225,7 @@ const JournalDetail = ({
           >
             <div className="mx-auto flex min-h-full w-full max-w-[1000px] flex-row flex-nowrap content-center items-center justify-center max-mtablet:max-w-[1200px] max-tablet:max-w-[1050px]">
               <Link
-                href={prevHref ?? selfHref}
+                href={(prevHref ?? selfHref) as Route}
                 className={cn(
                   MOBILE_NAV,
                   "mr-[50px]",
@@ -245,7 +246,7 @@ const JournalDetail = ({
                 </span>
               </Link>
               <Link
-                href={nextHref ?? selfHref}
+                href={(nextHref ?? selfHref) as Route}
                 className={cn(
                   MOBILE_NAV,
                   "[&>svg]:[transform:rotate(180deg)]",

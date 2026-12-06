@@ -402,6 +402,70 @@ export type GeneralSettings = {
   };
 };
 
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | "active"
+    | "archiving"
+    | "unarchiving"
+    | "archived"
+    | "published"
+    | "publishing"
+    | "scheduled"
+    | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
+    _key: string;
+  }>;
+  userId?: string;
+};
+
+export type MediaFolderReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "media.folder";
+};
+
+export type MediaFolder = {
+  _id: string;
+  _type: "media.folder";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  parent?: MediaFolderReference;
+};
+
+export type MediaTag = {
+  _id: string;
+  _type: "media.tag";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: Slug;
+};
+
 export type SanityImagePaletteSwatch = {
   _type: "sanity.imagePaletteSwatch";
   background?: string;
@@ -512,6 +576,11 @@ export type AllSanitySchemaTypes =
   | Home
   | Footer
   | GeneralSettings
+  | SanityReleaseMetadata
+  | SystemRelease
+  | MediaFolderReference
+  | MediaFolder
+  | MediaTag
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -580,7 +649,7 @@ export type JOURNAL_DETAIL_QUERY_EN_RESULT = {
   } | null;
   date: string | null;
   title: string | null;
-  slug: Slug | null;
+  slug: Slug;
   headerColorBlack: boolean | false;
   body: BlockContent | null;
   excerpt: string | null;
@@ -619,7 +688,7 @@ export type JOURNAL_DETAIL_QUERY_ID_RESULT = {
   } | null;
   date: string | null;
   title: string | null;
-  slug: Slug | null;
+  slug: Slug;
   headerColorBlack: boolean | false;
   body: BlockContent | null;
   excerpt: string | null;
@@ -1018,8 +1087,7 @@ export type FOOTER_QUERY_RESULT = {
 } | null;
 
 // Query TypeMap
-import "@sanity/client";
-declare module "@sanity/client" {
+declare global {
   interface SanityQueries {
     '\n{\n  "items": *[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true] | order(date.en desc, listOrder.en asc) [$start...$end]{\n    \n  _id, thumbImage,\n  "date": date.en,\n  "title": title.en,\n  "slug": slug.en,\n  "listColorBlack": coalesce(listColorBlack.en, false)\n  },\n  "total": count(*[_type == "post" && showOn.en == true && defined(slug.en.current) && active == true])\n}': JOURNAL_LIST_QUERY_EN_RESULT;
     '\n{\n  "items": *[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true] | order(date.id desc, listOrder.id asc) [$start...$end]{\n    \n  _id, thumbImage,\n  "date": date.id,\n  "title": title.id,\n  "slug": slug.id,\n  "listColorBlack": coalesce(listColorBlack.id, false)\n  },\n  "total": count(*[_type == "post" && showOn.id == true && defined(slug.id.current) && active == true])\n}': JOURNAL_LIST_QUERY_ID_RESULT;
@@ -1038,4 +1106,8 @@ declare module "@sanity/client" {
     '*[_type == "generalSettings"][0]': SETTINGS_QUERY_RESULT;
     '*[_type == "footer"][0]': FOOTER_QUERY_RESULT;
   }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module "@sanity/client" {
+  interface SanityQueries extends globalThis.SanityQueries {}
 }

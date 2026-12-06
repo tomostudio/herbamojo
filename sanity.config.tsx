@@ -6,6 +6,7 @@ import {
   presentationTool,
 } from "sanity/presentation"
 import { structureTool } from "sanity/structure"
+import { media } from "sanity-plugin-media"
 
 import StudioLogo from "./sanity/components/studio-logo"
 import deskStructure from "./sanity/deskStructure"
@@ -89,6 +90,8 @@ export default defineConfig({
       },
     }),
     visionTool({ defaultApiVersion: apiVersion }),
+    // Media library: browse, tag, search and replace assets (incl. unused ones).
+    media(),
   ],
   schema: { types: schemaTypes },
 })

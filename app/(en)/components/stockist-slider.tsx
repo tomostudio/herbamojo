@@ -1,6 +1,7 @@
 "use client"
 
 import type Glide from "@glidejs/glide"
+import type { Route } from "next"
 import Link from "next/link"
 import { useEffect, useRef } from "react"
 
@@ -101,7 +102,7 @@ const StockistSlider = ({
       {group.map((entry) =>
         entry.link ? (
           <Link
-            href={entry.link}
+            href={entry.link as Route}
             key={entry._key}
             className={cn(
               ENTRY,

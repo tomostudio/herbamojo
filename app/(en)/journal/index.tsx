@@ -1,3 +1,4 @@
+import type { Route } from "next"
 import Link from "next/link"
 
 import PageLoadReveal from "@/components/atoms/page-load-reveal"
@@ -107,7 +108,7 @@ const JournalList = ({
                   )}
                 >
                   <Link
-                    href={prevHref}
+                    href={prevHref as Route}
                     aria-label={isId ? "Halaman sebelumnya" : "Previous page"}
                     aria-disabled={page <= 1 || undefined}
                     className={cn(
@@ -119,7 +120,7 @@ const JournalList = ({
                     <Arrow />
                   </Link>
                   <Link
-                    href={nextHref}
+                    href={nextHref as Route}
                     aria-label={isId ? "Halaman berikutnya" : "Next page"}
                     aria-disabled={page >= totalPages || undefined}
                     className={cn(

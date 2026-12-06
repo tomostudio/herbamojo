@@ -1,3 +1,4 @@
+import { GoogleAnalytics } from "@next/third-parties/google"
 import type { Metadata, Viewport } from "next"
 import { draftMode } from "next/headers"
 import type { ReactNode } from "react"
@@ -6,6 +7,7 @@ import Analytics, { AnalyticsNoScript } from "@/components/atoms/analytics"
 import TOMOStudioHead from "@/components/atoms/tomo-head"
 import VisualEditing from "@/components/atoms/visual-editing"
 import type { FooterSettings, GeneralSettings, Locale } from "@/types"
+import { GA_ID, NO_CRAWL } from "@/utils/analytics"
 import { SITE_URL } from "@/utils/fetchMetadata"
 import { fetchPageData } from "@/utils/fetchPageData"
 
@@ -41,7 +43,6 @@ export async function rootMetadata(): Promise<Metadata> {
     title: settingAPI?.webTitle ?? "Herbamojo",
     description: settingAPI?.seo?.seo_description?.en,
     authors: [{ name: "Hendhy Hutomo | hendhyhutomo.com" }],
-    manifest: "/manifest.json",
     icons: {
       icon: [
         { url: "/favicon.ico", sizes: "any" },
@@ -142,6 +143,8 @@ export default async function RootDocument({
         <Wrapper>{children}</Wrapper>
         {/* Only for editors previewing drafts in the Studio's Presentation tab. */}
         {isDraftMode && <VisualEditing />}
+        {/* Optional GA4 (NEXT_PUBLIC_GA_ID); never on previews or in draft mode. */}
+        {GA_ID && !NO_CRAWL && !isDraftMode && <GoogleAnalytics gaId={GA_ID} />}
       </body>
     </html>
   )

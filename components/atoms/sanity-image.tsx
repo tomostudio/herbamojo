@@ -1,6 +1,7 @@
 "use client"
 
 import Image, { type ImageLoader } from "next/image"
+import { stegaClean } from "next-sanity"
 import type { CSSProperties } from "react"
 
 import { urlForImage } from "@/sanity/lib/image"
@@ -75,7 +76,9 @@ const SanityImage = ({
       <Image
         loader={sanityLoader}
         src={urlForImage(image).url()}
-        alt={alt}
+        // Draft mode adds invisible edit markers to CMS strings; keep them
+        // out of the alt text screen readers announce.
+        alt={stegaClean(alt)}
         fill
         sizes={sizes}
         loading={loading}

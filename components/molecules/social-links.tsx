@@ -1,3 +1,4 @@
+import type { Route } from "next"
 import Link from "next/link"
 
 import {
@@ -32,7 +33,7 @@ const SocialLinks = ({ footer, linkClassName }: SocialLinksProps) => {
           className={className}
           target="_blank"
           rel="noopener noreferrer"
-          href={footer.instagramLink}
+          href={footer.instagramLink as Route}
           aria-label="Instagram"
         >
           <InstagramIcon />

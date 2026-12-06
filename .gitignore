@@ -45,6 +45,3 @@ next-env.d.ts
 
 # Dataset exports taken before migrations
 backups/
-
-# Claude Code project notes, kept local
-CLAUDE.md

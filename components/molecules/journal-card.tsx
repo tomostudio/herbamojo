@@ -1,3 +1,4 @@
+import type { Route } from "next"
 import Link from "next/link"
 
 import SanityImage from "@/components/atoms/sanity-image"
@@ -19,7 +20,7 @@ export const JOURNAL_GRID =
 
 const JournalCard = ({ href, date, title, image, black }: JournalCardProps) => (
   <Link
-    href={href}
+    href={href as Route}
     className={cn(
       "relative block h-[calc((100vh-270px)/2)] max-h-[250px] w-full overflow-hidden text-white transition-colors",
       "max-[950px]:h-[175px] max-[1050px]:max-h-[220px] max-[950px]:min-h-0 max-[950px]:pt-0 min-desktop:max-h-[225px] min-desktop:pt-0",

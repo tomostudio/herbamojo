@@ -68,3 +68,9 @@ test("/llms.txt and /robots.txt respond", async ({ request }) => {
     expect(await llms.text()).toContain("## Pages")
   }
 })
+
+test("/manifest.webmanifest responds", async ({ request }) => {
+  const manifest = await request.get("/manifest.webmanifest")
+  expect(manifest.status()).toBe(200)
+  expect((await manifest.json()).short_name).toBe("Herbamojo")
+})

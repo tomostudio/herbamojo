@@ -1,6 +1,7 @@
 "use client"
 
 import type Glide from "@glidejs/glide"
+import type { Route } from "next"
 import Link from "next/link"
 import { useEffect, useId, useRef } from "react"
 
@@ -162,7 +163,7 @@ const ShopEntry = ({ item }: { item: ShopItem }) => {
     <Link
       target="_blank"
       rel="noopener noreferrer"
-      href={item.link}
+      href={item.link as Route}
       style={style}
       aria-label="Shop Slider"
       className="relative block h-[125px] w-full transition-opacity hover:cursor-pointer hover:opacity-50"

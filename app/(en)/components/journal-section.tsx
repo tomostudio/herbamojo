@@ -1,3 +1,4 @@
+import type { Route } from "next"
 import Link from "next/link"
 
 import JournalCard, { JOURNAL_GRID } from "@/components/molecules/journal-card"
@@ -67,7 +68,7 @@ const JournalSection = ({
           </div>
           {journals.length >= 4 && (
             <Link
-              href={isId ? `/id${journalSlug}` : journalSlug}
+              href={(isId ? `/id${journalSlug}` : journalSlug) as Route}
               aria-label="Go to Journal"
               className={cn(
                 "mx-auto mt-10 mb-0 font-amarillo text-[21px] text-white leading-4 max-mtablet:mt-5 max-mobile:text-[16px] max-mobile:leading-[14px]",
