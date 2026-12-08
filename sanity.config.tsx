@@ -10,8 +10,12 @@ import { media } from "sanity-plugin-media"
 
 import StudioLogo from "./sanity/components/studio-logo"
 import deskStructure from "./sanity/deskStructure"
+import { singletonTypes } from "./sanity/deskStructure/constants"
 import { apiVersion, dataset, projectId } from "./sanity/env"
 import { schemaTypes } from "./sanity/schemas"
+
+/** The only actions a singleton gets: no duplicate, delete or unpublish. */
+const singletonActions = new Set(["publish", "discardChanges", "restore"])
 
 /** Every page shows the settings and the footer; these are the main ones. */
 const SITE_PAGES = [
@@ -93,5 +97,16 @@ export default defineConfig({
     // Media library: browse, tag, search and replace assets (incl. unused ones).
     media(),
   ],
-  schema: { types: schemaTypes },
+  schema: {
+    types: schemaTypes,
+    // Singletons can't be created from the "new document" menus.
+    templates: (templates) =>
+      templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
+  },
+  document: {
+    actions: (input, context) =>
+      singletonTypes.has(context.schemaType)
+        ? input.filter(({ action }) => action && singletonActions.has(action))
+        : input,
+  },
 })
