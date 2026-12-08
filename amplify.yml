@@ -19,7 +19,8 @@ frontend:
         # Writing them into .env.production carries them into the deployment,
         # which is the documented way round this. The file is git-ignored, and
         # lives outside public/, so it is never served.
-        - env | grep -E '^(NEXT_PUBLIC_|SANITY_)' >> .env.production
+        # ERROR_WEBHOOK_URL is read per request too (instrumentation.ts).
+        - env | grep -E '^(NEXT_PUBLIC_|SANITY_|ERROR_WEBHOOK_URL=)' >> .env.production
         - npm run build
   artifacts:
     baseDirectory: .next

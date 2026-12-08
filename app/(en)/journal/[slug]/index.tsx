@@ -1,5 +1,4 @@
 import type { PortableTextComponents } from "@portabletext/react"
-import { PortableText } from "@portabletext/react"
 import type { Route } from "next"
 import Link from "next/link"
 
@@ -7,6 +6,7 @@ import PageLoadReveal from "@/components/atoms/page-load-reveal"
 import SanityImage from "@/components/atoms/sanity-image"
 import { ArrowDouble } from "@/components/atoms/symbols"
 import JournalCard, { JOURNAL_GRID } from "@/components/molecules/journal-card"
+import RichText from "@/components/molecules/rich-text"
 import PageHeader from "@/components/organisms/page-header"
 import Layout from "@/components/templates/layout"
 import { urlForImage } from "@/sanity/lib/image"
@@ -210,10 +210,7 @@ const JournalDetail = ({
         <section className="relative mx-auto w-full grow px-[100px] pt-[60px] pb-10 text-black loaded:opacity-100 opacity-0 transition-opacity loaded:delay-600 duration-500 loaded:duration-1500 max-mtablet:px-5 max-tablet:px-[115px] max-mtablet:py-10">
           <div className="mx-auto min-h-full w-full max-w-[1080px] max-mtablet:max-w-[1200px] max-tablet:max-w-[1050px]">
             <div className={ARTICLE}>
-              <PortableText
-                value={post.body}
-                components={portableTextComponents}
-              />
+              <RichText value={post.body} components={portableTextComponents} />
             </div>
           </div>
         </section>

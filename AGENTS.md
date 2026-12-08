@@ -17,7 +17,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The React Compiler is on for every component. Files whose scroll/GSAP/lottie/Glide interactions rely on refs, effect timing or DOM changes made outside React opt out with a module-level `"use no memo"` directive; check animations in a preview before removing one.
 - CMS images in a query are projected with `IMAGE_FIELDS` (`sanity/lib/projections.ts`) so `SanityImage` gets its LQIP blur placeholder.
 - `typedRoutes` is on: hrefs built at run time (CMS slugs and links) are cast with `as Route` (`import type { Route } from "next"`).
-- CMS images render through `SanityImage` (`components/atoms/sanity-image.tsx`) with a real `sizes`; new links go through `Link` (`components/atoms/link.tsx`). Existing links stay as they are.
+- CMS images render through `SanityImage` (`components/atoms/sanity-image.tsx`) with a real `sizes`; new links go through `Link` (`components/atoms/link.tsx`). Existing links stay as they are. Sanity rich text renders through `RichText` (`components/molecules/rich-text.tsx`), never `PortableText` directly.
 - Security headers and the Content-Security-Policy live in `next.config.ts`. The CSP is Report-Only for now; a new third-party host (script, iframe, font, API) goes into the right `CSP` directive.
 - Analytics come from the CMS (`components/atoms/analytics.tsx`); keep `NEXT_PUBLIC_GA_ID` empty while gtag runs from there.
 - Never change markup, classes, styles or animations as part of tooling work — the site must look exactly as it does. Don't add Lenis or another scroll layer, and leave Biome's Tailwind class sorting off.

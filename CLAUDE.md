@@ -22,6 +22,8 @@ specific to this project. `AGENTS.md` holds the same rules for other agents.
   with `as Route` (`import type { Route } from "next"`).
 - CMS images render through `SanityImage` (`@/components/atoms/sanity-image`) with a real `sizes` value and
   `preload` only on the page's LCP image.
+- Sanity rich text renders through `RichText` (`@/components/molecules/rich-text`), never `PortableText`
+  directly: its annotations become `Link`s and its images `SanityImage`s.
 - New links go through `Link` (`@/components/atoms/link`), which handles external/new-tab, `mailto:`/`tel:`
   and `aria-current`.
 - Security headers live in `next.config.ts`. When the site embeds a third-party script, iframe, font or API,

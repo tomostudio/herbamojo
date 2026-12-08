@@ -31,6 +31,7 @@ Copy `.env.example` to `.env.local` and fill it in:
 | `NEXT_PUBLIC_SITE_URL`           | The deploy's own origin; defaults to `https://herbamojo.id`.                                                                                                            |
 | `NEXT_PUBLIC_NOINDEX`            | `true` on staging/preview deploys: no indexing, no `/llms.txt`, no GA4.                                                                                                 |
 | `NEXT_PUBLIC_GA_ID`              | Optional GA4 ID. **Leave empty** — see [Template features](#template-features).                                                                                         |
+| `ERROR_WEBHOOK_URL`              | **Server only**, optional. Discord webhook that receives production server errors (`instrumentation.ts`), secrets masked. Empty turns reporting off.                    |
 
 `.env.local` is git-ignored. Set the same variables in the hosting provider.
 
@@ -131,6 +132,15 @@ Brought in line with `tomostudio/next-interactive-starter`:
   the Meta Pixel from CMS → Settings → Analytics
   (`components/atoms/analytics.tsx`), and setting both counts every visit
   twice. Only use it if GA4 moves out of the CMS.
+- **`RichText`** (`components/molecules/rich-text.tsx`) — every Sanity rich
+  text field renders through it: link / email / phone annotations become
+  real links through `Link` (the link's "Open in new tab" is honoured) and
+  images go through `SanityImage`. A field passes its own renderers (the
+  journal body's image block and numbered lists) on top of these.
+- **Server error reports** — `instrumentation.ts` (`onRequestError`) posts a
+  short summary of each production server error (route, method, path,
+  digest, message, top of the stack; tokens and secrets masked, no headers)
+  to the Discord webhook in `ERROR_WEBHOOK_URL`. Off when it is empty.
 - **Media library in the Studio** — `sanity-plugin-media` (the **Media** tab
   in `/admin`): browse, tag, search and replace assets, including unused ones.
 
