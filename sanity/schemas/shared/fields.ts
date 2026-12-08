@@ -16,7 +16,38 @@ const DEFAULT_SEO_DESCRIPTION =
   "Default information for search engines, such as page title and description, used when not set on individual pages."
 
 const SEO_DESCRIPTION_FIELD_DESCRIPTION =
-  "Enter up to 400 characters to describe this website, in English and Indonesian. This description is what will be displayed below the page’s title on search engines or when this page is being shared (e.g. Google or WhatsApp)"
+  "Enter 50–160 characters to describe this website, in English and Indonesian. This description is what will be displayed below the page’s title on search engines or when this page is being shared (e.g. Google or WhatsApp)"
+
+const SEO_DESCRIPTION_MIN = 50
+const SEO_DESCRIPTION_MAX = 160
+
+const SEO_DESCRIPTION_LANGUAGES = { en: "English", id: "Indonesian" } as const
+
+// The description is a shared localeText (also used outside SEO), so the
+// length guidance is checked here per language. Warnings only: an editor can
+// still publish a shorter or longer text.
+const seoDescriptionLength = (rule: Rule) =>
+  rule
+    .custom((value?: { en?: string; id?: string }) => {
+      const issues = Object.entries(SEO_DESCRIPTION_LANGUAGES).flatMap(
+        ([key, label]) => {
+          const length =
+            value?.[key as keyof typeof SEO_DESCRIPTION_LANGUAGES]?.length ?? 0
+          if (length === 0) return []
+          if (length < SEO_DESCRIPTION_MIN)
+            return [
+              `${label}: use at least ${SEO_DESCRIPTION_MIN} characters (now ${length}) so search engines show it`,
+            ]
+          if (length > SEO_DESCRIPTION_MAX)
+            return [
+              `${label}: keep it to ${SEO_DESCRIPTION_MAX} characters (now ${length}) or search engines cut it off`,
+            ]
+          return []
+        },
+      )
+      return issues.length > 0 ? issues.join(". ") : true
+    })
+    .warning()
 
 const SEO_KEYWORDS_FIELD_DESCRIPTION =
   "Enter some keywords to describe this website (separated by commas)"
@@ -121,7 +152,10 @@ export const createSeoField = ({
         description: SEO_DESCRIPTION_FIELD_DESCRIPTION,
         type: "localeText",
         title: "Description",
-        ...requiredRule,
+        validation: (rule: Rule) =>
+          required
+            ? [rule.required(), seoDescriptionLength(rule)]
+            : seoDescriptionLength(rule),
       },
       {
         name: "seo_keywords",

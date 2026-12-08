@@ -6,11 +6,11 @@ import type { ReactNode } from "react"
 import Analytics, { AnalyticsNoScript } from "@/components/atoms/analytics"
 import TOMOStudioHead from "@/components/atoms/tomo-head"
 import VisualEditing from "@/components/atoms/visual-editing"
+import { fontVariables } from "@/styles/fonts"
 import type { FooterSettings, GeneralSettings, Locale } from "@/types"
 import { GA_ID, NO_CRAWL } from "@/utils/analytics"
 import { SITE_URL } from "@/utils/fetchMetadata"
 import { fetchPageData } from "@/utils/fetchPageData"
-
 import Wrapper from "./wrapper"
 import "@/styles/main.scss"
 import "@/styles/tailwind.css"
@@ -113,7 +113,11 @@ export default async function RootDocument({
   }
 
   return (
-    <html lang={locale} data-scroll-behavior="smooth" className="h-[initial]">
+    <html
+      lang={locale}
+      data-scroll-behavior="smooth"
+      className={`${fontVariables} h-[initial]`}
+    >
       <head>
         {/* These have no Metadata-API equivalent, so they are written out
             verbatim, in the order the original's html.js emits them. */}

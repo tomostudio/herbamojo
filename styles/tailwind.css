@@ -7,8 +7,10 @@
   --color-green: rgb(41 203 126);
   --color-paper: #f2f2f2;
 
-  --font-maison-mono: "Maison Mono", ui-monospace, monospace;
-  --font-amarillo: "Amarillo USAF", sans-serif;
+  /* The faces come from next/font (styles/fonts.ts), which sets these
+     variables on <html>. */
+  --font-maison-mono: var(--font-maison-mono-face), ui-monospace, monospace;
+  --font-amarillo: var(--font-amarillo-face), sans-serif;
 
   /* The site is built desktop-first, so these are mostly read through
      max-*: (max-mtablet:hidden = narrower than 800px). The default scale is
